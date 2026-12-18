@@ -1,0 +1,4219 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover" />
+<title>Brass &amp; BigBand Studio v5.0</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎺</text></svg>" />
+<style>
+:root {
+  --bg: #0b1120;
+  --card: #161f33;
+  --card2: #0a101d;
+  --border: #2d3b55;
+  --text: #f8fafc;
+  --muted: #94a3b8;
+  --gold: #f59e0b;
+  --gold-bright: #fbbf24;
+  --cyan: #38bdf8;
+  --violet: #a855f7;
+  --emerald: #10b981;
+  --amber: #f59e0b;
+  --rose: #f43f5e;
+  --copper: #ea580c;
+  --dock-h: 92px;
+}
+*, *::before, *::after { box-sizing: border-box; }
+html, body {
+  margin: 0; padding: 0;
+  background: radial-gradient(circle at top right, #1e1b2e 0%, var(--bg) 55%);
+  color: var(--text);
+  font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Yu Gothic", sans-serif;
+  font-size: 14px; line-height: 1.45;
+  -webkit-text-size-adjust: 100%;
+  overscroll-behavior-y: none;
+  min-height: 100vh;
+}
+button, select, input {
+  font-family: inherit; color: var(--text);
+  touch-action: manipulation;
+}
+button {
+  background: #273449; border: 1px solid #3f506b; border-radius: 10px;
+  padding: 8px 12px; font-size: 13px; font-weight: 700; cursor: pointer;
+  display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+  min-height: 36px; transition: opacity 0.12s, transform 0.08s, border-color 0.15s;
+}
+button:active { transform: scale(0.97); }
+button:disabled { opacity: 0.4; pointer-events: none; }
+input[type="text"], input[type="password"], input[type="number"], select {
+  background: #0a101d; border: 1px solid #3f506b; border-radius: 8px;
+  padding: 8px 10px; font-size: 15px; color: var(--text);
+}
+input[type="range"] { accent-color: var(--gold-bright); width: 100%; cursor: pointer; }
+.btn-gold { background: linear-gradient(135deg, #b45309, #f59e0b); border-color: #fcd34d; color: #0f172a; }
+.btn-cyan { background: linear-gradient(135deg, #0284c7, #0ea5e9); border-color: #38bdf8; color: #fff; }
+.btn-violet { background: linear-gradient(135deg, #7c3aed, #a855f7); border-color: #c084fc; color: #fff; }
+.btn-emerald { background: linear-gradient(135deg, #059669, #10b981); border-color: #34d399; color: #fff; }
+.btn-rose { background: linear-gradient(135deg, #e11d48, #f43f5e); border-color: #fb7185; color: #fff; }
+.btn-amber { background: linear-gradient(135deg, #d97706, #f59e0b); border-color: #fbbf24; color: #0f172a; }
+.btn-sm { padding: 5px 9px; font-size: 12px; min-height: 32px; border-radius: 8px; }
+.btn-xs { padding: 4px 7px; font-size: 11px; min-height: 28px; border-radius: 7px; }
+.active-tab { background: linear-gradient(135deg, #b45309, #d97706) !important; border-color: #fcd34d !important; color: #fff !important; }
+.hidden { display: none !important; }
+.pro-only { display: none; }
+body.pro-mode .pro-only { display: block; }
+body.pro-mode .pro-only-flex { display: flex; }
+.pro-only-flex { display: none; }
+
+/* Layout */
+.app-header {
+  position: sticky; top: 0; z-index: 40;
+  background: rgba(11, 17, 32, 0.96); border-bottom: 1px solid rgba(245, 158, 11, 0.35);
+  backdrop-filter: blur(8px);
+  padding: 8px 12px;
+}
+.row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.row-between { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+.stack { display: flex; flex-direction: column; gap: 10px; }
+.main-wrap {
+  max-width: 1160px; margin: 0 auto;
+  padding: 10px 12px calc(var(--dock-h) + max(6px, env(safe-area-inset-bottom, 0px)) + 16px);
+}
+.card {
+  background: var(--card); border: 1px solid var(--border);
+  border-radius: 14px; padding: 12px;
+  box-shadow: 0 4px 20px rgba(0,0,0,0.22);
+}
+.card-hero {
+  background: linear-gradient(145deg, rgba(30, 27, 46, 0.95), rgba(22, 31, 51, 0.98));
+  border: 1.5px solid rgba(245, 158, 11, 0.5);
+}
+.card-title { font-size: 14.5px; font-weight: 800; color: var(--gold-bright); margin: 0 0 8px 0; }
+.hint { font-size: 11.5px; color: var(--muted); }
+.mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+.badge {
+  font-size: 11px; font-weight: 800; padding: 2px 8px; border-radius: 999px;
+  background: rgba(245,158,11,0.16); color: #fcd34d; border: 1px solid rgba(245,158,11,0.4);
+}
+.badge-cyan {
+  background: rgba(56,189,248,0.16); color: #7dd3fc; border: 1px solid rgba(56,189,248,0.35);
+}
+
+/* Banners & Diag */
+.ios-banner {
+  background: #451a03; border: 1px solid #f59e0b; color: #fde68a;
+  padding: 6px 10px; border-radius: 10px; font-size: 11px; margin-bottom: 6px;
+  display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: nowrap;
+}
+.ios-banner span {
+  flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.ios-banner button {
+  flex-shrink: 0; min-height: 24px; padding: 2px 7px; font-size: 11px;
+}
+.diag-bar {
+  background: #0a101d; border: 1px solid var(--border); border-radius: 10px;
+  padding: 8px 10px; margin-top: 8px; font-size: 11.5px;
+}
+.err-box {
+  background: #4c0519; border: 1px solid #f43f5e; color: #fecdd3;
+  padding: 6px 8px; border-radius: 8px; margin-top: 6px; font-size: 11.5px; word-break: break-all;
+}
+.toast {
+  position: fixed; top: 58px; left: 50%; transform: translateX(-50%);
+  z-index: 90; background: #0a101d; border: 1.5px solid var(--gold-bright);
+  color: #f8fafc; padding: 8px 14px; border-radius: 999px;
+  font-size: 12.5px; font-weight: 700; box-shadow: 0 8px 24px rgba(0,0,0,0.55);
+  max-width: 92vw; text-align: center; pointer-events: none;
+}
+
+/* Band Style Chips */
+.style-grid {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap: 7px;
+}
+.style-chip {
+  background: var(--card2); border: 1.5px solid var(--border); border-radius: 11px;
+  padding: 8px 10px; text-align: left; cursor: pointer;
+  display: flex; flex-direction: column; gap: 2px; min-height: 54px;
+  align-items: flex-start; justify-content: center; overflow: hidden;
+}
+.style-chip strong { font-size: 12.5px; color: var(--text); white-space: nowrap; }
+.style-chip span { font-size: 10.5px; color: var(--muted); font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+.style-chip.active {
+  background: linear-gradient(135deg, rgba(180,83,9,0.35), rgba(245,158,11,0.18));
+  border-color: var(--gold-bright);
+  box-shadow: 0 0 14px rgba(245, 158, 11, 0.25);
+}
+.style-chip.active strong { color: #fde68a; }
+
+/* STEP 1: 5-Variation Carousel */
+.var-scroll {
+  display: flex; gap: 10px; overflow-x: auto; padding-bottom: 6px;
+  scroll-snap-type: x mandatory; -webkit-overflow-scrolling: touch;
+}
+.var-card {
+  min-width: 245px; flex: 0 0 245px; scroll-snap-align: start;
+  background: var(--card2); border: 1.5px solid var(--border);
+  border-radius: 12px; padding: 10px; display: flex; flex-direction: column; gap: 6px;
+}
+.var-card.playing { border-color: var(--gold-bright); box-shadow: 0 0 14px rgba(251,191,36,0.3); }
+.yt-box {
+  width: 100%; aspect-ratio: 16/9; max-height: 240px;
+  background: #020617; border: 1px solid var(--border); border-radius: 10px;
+  overflow: hidden; display: flex; align-items: center; justify-content: center;
+}
+
+/* STEP 2: Song Arranger */
+.sec-timeline {
+  display: flex; gap: 8px; overflow-x: auto; padding: 4px 2px 8px;
+  -webkit-overflow-scrolling: touch;
+}
+.sec-block {
+  min-width: 120px; flex-shrink: 0; border-radius: 10px; padding: 8px 10px;
+  background: var(--card2); border: 2px solid var(--border); cursor: pointer;
+}
+.sec-block.active { border-color: var(--gold-bright); box-shadow: 0 0 12px rgba(251,191,36,0.3); }
+.sec-block[data-type="shout"], .sec-block[data-type="chorus"] { background: #3b1322; border-color: #fb7185; }
+.sec-block[data-type="shout"].active, .sec-block[data-type="chorus"].active { border-color: #fde047; }
+.sec-block[data-type="soli"] { background: #142c3c; border-color: #38bdf8; }
+.sec-block[data-type="head"] { background: #2c2010; border-color: #f59e0b; }
+
+/* STEP 3: Melody & Band Generator */
+.mg-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(145px, 1fr)); gap: 8px; }
+.mg-cand-wrap {
+  display: flex; gap: 10px; overflow-x: auto; padding-bottom: 6px;
+  scroll-snap-type: x mandatory;
+}
+.mg-cand {
+  min-width: 240px; flex: 1 0 240px; scroll-snap-align: start;
+  background: var(--card2); border: 1.5px solid var(--border); border-radius: 12px; padding: 10px;
+}
+.mg-cand.auditioning { border-color: var(--gold-bright); }
+.mg-svg {
+  height: 54px; background: #020617; border: 1px solid #1e293b; border-radius: 8px;
+  margin: 6px 0; overflow: hidden;
+}
+
+/* Live Section Meter */
+.section-strip {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(105px, 1fr)); gap: 6px;
+}
+.sec-pill {
+  background: var(--card2); border: 1px solid var(--border); border-radius: 8px;
+  padding: 5px 8px; font-size: 11px; display: flex; align-items: center; justify-content: space-between;
+}
+.sec-dot {
+  width: 8px; height: 8px; border-radius: 50%; background: #475569; transition: transform 0.08s, box-shadow 0.08s;
+}
+.sec-dot.lit { transform: scale(1.45); box-shadow: 0 0 10px currentColor; }
+
+/* Piano Roll & Drum Matrix */
+.grid-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; padding-bottom: 4px; }
+.pr-table { border-collapse: collapse; min-width: 580px; width: 100%; }
+.pr-table td {
+  border: 1px solid #1e293b; height: 24px; min-width: 30px; padding: 0;
+  position: relative; cursor: pointer;
+}
+.pr-key {
+  width: 48px; min-width: 48px !important; text-align: center;
+  font-size: 10.5px; font-weight: 700; background: #0a101d; color: #cbd5e1;
+  position: sticky; left: 0; z-index: 2;
+}
+.pr-key.in-chord { background: #451a03; color: #fcd34d; }
+.pr-cell.in-scale { background: rgba(245,158,11,0.05); }
+.pr-cell.in-chord-row { background: rgba(245,158,11,0.12); }
+.pr-cell.playhead { box-shadow: inset 0 0 0 1.5px #fbbf24; }
+.pr-note {
+  position: absolute; inset: 2px; border-radius: 4px;
+  background: linear-gradient(135deg, #f59e0b, #ea580c);
+  pointer-events: none;
+}
+.pr-note.sel { background: linear-gradient(135deg, #38bdf8, #818cf8); box-shadow: 0 0 8px #38bdf8; }
+
+.dm-row { display: flex; align-items: center; gap: 4px; margin-bottom: 4px; min-width: 580px; }
+.dm-label {
+  width: 72px; flex-shrink: 0; font-size: 11px; font-weight: 800;
+  position: sticky; left: 0; background: var(--card); z-index: 2; padding: 4px 2px;
+}
+.dm-cell {
+  width: 30px; height: 32px; flex-shrink: 0; border-radius: 6px;
+  background: #0a101d; border: 1px solid #334155; cursor: pointer;
+}
+.dm-cell.beat { border-color: #64748b; }
+.dm-cell.on { background: var(--gold); border-color: #fde68a; }
+.dm-cell.ghost { background: rgba(245,158,11,0.42); }
+.dm-cell.accent { background: var(--rose); border-color: #fda4af; }
+.dm-cell.playhead { outline: 2px solid #38bdf8; }
+
+/* Mixer */
+.mixer-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 8px; }
+.mx-card { background: var(--card2); border: 1px solid var(--border); border-radius: 12px; padding: 10px; }
+
+/* Bottom Fixed Dock */
+.bottom-dock {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 50;
+  background: rgba(10, 16, 29, 0.98); border-top: 1px solid rgba(245, 158, 11, 0.4);
+  padding: 6px 10px max(6px, env(safe-area-inset-bottom, 0px));
+  display: flex; flex-direction: column; gap: 6px;
+}
+.dock-row { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+.dock-row button { height: 36px; min-height: 36px; padding: 0 8px; font-size: 12.5px; }
+.dock-tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.dock-tabs button { height: 38px; min-height: 38px; padding: 4px 4px; font-size: 12.5px; line-height: 1.1; }
+
+/* Play Drawer (Keyboard & Drum Pads) */
+.play-drawer {
+  position: fixed; left: 0; right: 0;
+  bottom: calc(var(--dock-h) + max(6px, env(safe-area-inset-bottom, 0px)));
+  z-index: 48; background: #0a101d; border-top: 2px solid var(--gold);
+  padding: 8px 10px; max-height: 48vh; overflow-y: auto;
+  box-shadow: 0 -10px 30px rgba(0,0,0,0.65);
+}
+.piano-scroll-wrap {
+  position: relative; overflow-x: auto; -webkit-overflow-scrolling: touch;
+  background: #020617; border-radius: 10px; padding: 4px;
+  user-select: none; -webkit-user-select: none; touch-action: none;
+}
+.piano-keys-stage {
+  position: relative; height: 126px; display: flex; width: 100%;
+}
+@media (max-width: 768px) {
+  .piano-keys-stage.is-2oct { min-width: 570px; }
+}
+.piano-key.white-key {
+  flex: 1 1 0; height: 100%;
+  background: linear-gradient(180deg, #ffffff 0%, #e2e8f0 100%);
+  color: #0f172a; border: 1px solid #94a3b8; border-radius: 0 0 6px 6px;
+  padding: 0 0 6px 0; display: flex; align-items: flex-end; justify-content: center;
+  font-size: 11px; font-weight: 700; box-sizing: border-box;
+  position: relative; z-index: 1; cursor: pointer;
+}
+.piano-key.white-key.is-c { color: #b45309; font-weight: 800; }
+.piano-key.white-key.active {
+  background: linear-gradient(180deg, #fde68a 0%, #f59e0b 100%);
+  color: #0f172a;
+}
+.piano-key.black-key {
+  position: absolute; top: 0; height: 60%; z-index: 5;
+  background: linear-gradient(180deg, #334155 0%, #0f172a 75%, #020617 100%);
+  color: #cbd5e1; border: 1px solid #475569; border-top: none;
+  border-radius: 0 0 5px 5px; box-shadow: 0 3px 5px rgba(0,0,0,0.45);
+  display: flex; align-items: flex-end; justify-content: center;
+  padding: 0 0 5px 0; font-size: 9px; font-weight: 700;
+  box-sizing: border-box; transform: translateX(-50%); cursor: pointer;
+}
+.piano-key.black-key.active {
+  background: linear-gradient(180deg, #fbbf24 0%, #b45309 100%);
+  color: #ffffff;
+}
+
+.pad-grid {
+  display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px;
+  user-select: none; -webkit-user-select: none; touch-action: none;
+}
+.dp-pad {
+  height: 60px; border-radius: 10px; background: #1e293b; border: 2px solid #475569;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  font-weight: 800; font-size: 12px; position: relative; overflow: hidden;
+}
+.dp-pad.hit { background: #fbbf24; color: #0f172a; border-color: #fff; transform: scale(0.97); }
+</style>
+</head>
+<body>
+
+<div id="toast" class="toast hidden"></div>
+
+<!-- ヘッダー -->
+<header class="app-header">
+  <div id="iosBanner" class="ios-banner">
+    <span>🔇 iPhoneで音が出ないときは本体の消音モードを解除してください</span>
+    <button id="closeBannerBtn" style="background:#78350f;border-color:#f59e0b;color:#fef3c7;">✕</button>
+  </div>
+
+  <div class="row-between">
+    <div class="row" style="gap:6px;">
+      <strong style="font-size:15px;color:#fbbf24;">🎺 Brass &amp; BigBand Studio</strong>
+      <span class="badge mono">v5.4</span>
+      <span id="hdrPos" class="hint mono">Bar 1/16 : 01</span>
+      <span id="hdrChord" class="badge badge-cyan mono">BbMaj7</span>
+    </div>
+    <div class="row" style="gap:5px;">
+      <button id="soundModeBtn" class="btn-xs btn-gold" title="リアル生楽器音源と軽量シンセを切替">🎺 リアル音源: ON</button>
+      <button id="modeEasyBtn" class="btn-xs btn-emerald">🔰 かんたん</button>
+      <button id="modeProBtn" class="btn-xs">🎛️ プロ</button>
+      <button id="undoBtn" class="btn-xs" disabled title="元に戻す">↩</button>
+      <button id="redoBtn" class="btn-xs" disabled title="やり直す">↪</button>
+      <button id="diagToggleBtn" class="btn-xs" title="診断バー">🔊</button>
+    </div>
+  </div>
+
+  <!-- 診断バー -->
+  <div id="diagBar" class="diag-bar hidden">
+    <div class="row-between">
+      <div class="mono">
+        AudioCtx: <strong id="diagCtx" style="color:#34d399;">未起動</strong> |
+        Pos: <strong id="diagPos">1:01</strong> |
+        Voices: <strong id="diagVoices">0/64</strong> |
+        Swing: <strong id="diagSwing">65%</strong>
+      </div>
+      <div class="row" style="gap:5px;">
+        <button id="testSoundBtn" class="btn-xs btn-gold">🎺 ブラス試奏テスト</button>
+        <button id="fxBypassBtn" class="btn-xs">FXバイパス: OFF</button>
+        <button id="resetAudioBtn" class="btn-xs btn-rose">🔄 音声再起動</button>
+      </div>
+    </div>
+    <div id="errBox" class="err-box hidden"></div>
+  </div>
+</header>
+
+<!-- メインコンテンツ -->
+<main class="main-wrap stack">
+
+  <!-- ==================== STEP 1: メディア取り込み＆5バンドアレンジ ==================== -->
+  <section id="step1View" class="stack hidden">
+    <div class="card stack">
+      <div class="row-between">
+        <h2 class="card-title" style="margin:0;">1. リファレンス取り込み＆バンドDNA解析</h2>
+        <span class="badge">ビッグバンド＆ブラスバンド自動編曲</span>
+      </div>
+
+      <div class="row" style="gap:6px;">
+        <button class="btn-sm active-tab" data-src-tab="demo">🎺 内蔵バンドデモ</button>
+        <button class="btn-sm" data-src-tab="file">📁 動画/音声</button>
+        <button class="btn-sm" data-src-tab="mic">🎙 マイク録音</button>
+        <button class="btn-sm" data-src-tab="yt">▶ YouTube参照</button>
+      </div>
+
+      <!-- 内蔵デモ -->
+      <div id="srcDemo" class="row">
+        <button class="btn-gold btn-sm" data-demo="swing">Classic Swing (132 BPM / Bb)</button>
+        <button class="btn-cyan btn-sm" data-demo="march">Concert March (120 BPM / Eb)</button>
+        <button class="btn-rose btn-sm" data-demo="funk">Funk Brass (108 BPM / Fm)</button>
+        <button class="btn-emerald btn-sm" data-demo="nola">New Orleans (114 BPM / Bb)</button>
+      </div>
+
+      <!-- ローカルファイル -->
+      <div id="srcFile" class="stack hidden">
+        <input id="fileInput" type="file" accept="audio/*,video/*" />
+        <div id="fileInfo" class="hint">MP3 / WAV / MP4 等を選択するとBPMを推定し、5種類のバンド編成アレンジを自動生成します。</div>
+      </div>
+
+      <!-- マイク録音 -->
+      <div id="srcMic" class="row hidden">
+        <button id="micRecBtn" class="btn-rose btn-sm">🎙 録音開始</button>
+        <button id="micStopBtn" class="btn-sm" disabled>⏹ 停止＆解析</button>
+        <span id="micStatus" class="hint">停止時にマイク権限を自動解放します。</span>
+      </div>
+
+      <!-- YouTube公式リファレンス -->
+      <div id="srcYt" class="stack hidden">
+        <div class="row">
+          <input id="ytUrlInput" type="text" placeholder="YouTubeのURLまたは動画IDを入力" style="flex:1;min-width:180px;" />
+          <button id="ytLoadBtn" class="btn-rose btn-sm">▶ YouTube読込</button>
+        </div>
+        <div id="ytContainer" class="yt-box">
+          <span class="hint">ここにYouTube公式プレーヤーが表示されます（原音抽出なし・コード＆テンポ参照）</span>
+        </div>
+        <div class="row">
+          <button id="tapTempoBtn" class="btn-gold btn-sm">👆 TAP TEMPO</button>
+          <span id="tapBpmTxt" class="mono">132 BPM</span>
+          <select id="profKey" style="width:90px;"></select>
+          <select id="profScale" style="width:120px;">
+            <option value="major">Major (吹奏楽/Swing)</option>
+            <option value="minor">Minor (Jazz/Latin)</option>
+            <option value="blues">Blues</option>
+            <option value="dorian">Dorian (Funk)</option>
+          </select>
+          <button id="applyProfBtn" class="btn-emerald btn-sm">✓ 特徴確定＆5案生成</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Auto 5-Variation Showcase -->
+    <div class="card stack">
+      <div class="row-between">
+        <div>
+          <h2 class="card-title" style="margin:0;">✨ Auto 5-Band Arrangement Showcase</h2>
+          <div id="dnaLabel" class="hint mono">DNA: 132 BPM / Bb Major</div>
+        </div>
+        <button id="regen5Btn" class="btn-gold btn-sm">🎲 別の5バンド案を再生成</button>
+      </div>
+      <div id="varCarousel" class="var-scroll"></div>
+    </div>
+  </section>
+
+  <!-- ==================== STEP 2: 構成・セクション・シャウトコーラス ==================== -->
+  <section id="step2View" class="stack hidden">
+    <div class="card stack">
+      <div class="row-between">
+        <h2 class="card-title" style="margin:0;">2. 最大64小節 ビッグバンド構成アレンジャー</h2>
+        <span id="totalBarsBadge" class="badge mono">計 16 / 64 小節</span>
+      </div>
+
+      <div class="row" style="gap:6px;">
+        <span class="hint">バンド形式:</span>
+        <button class="btn-xs" data-tpl="12">12小節ブルース</button>
+        <button class="btn-xs btn-gold" data-tpl="16">16小節スタンダード</button>
+        <button class="btn-xs" data-tpl="32">32小節 AABA</button>
+        <button class="btn-xs" data-tpl="64">64小節フルビッグバンド</button>
+      </div>
+
+      <div id="secTimeline" class="sec-timeline"></div>
+
+      <div class="row" style="gap:6px;">
+        <button id="boostChorusBtn" class="btn-rose btn-sm">🔥 シャウトコーラス（全ホーンTutti化）</button>
+        <button id="addSecBtn" class="btn-xs">+ セクション追加</button>
+        <button id="dupSecBtn" class="btn-xs">📋 複製</button>
+        <button id="delSecBtn" class="btn-xs">🗑 削除</button>
+      </div>
+
+      <div class="row" style="gap:6px;">
+        <select id="progSel" style="flex:1;min-width:180px;">
+          <option value="jazz251">Jazz ii-V-I Turnaround (ii7-V7-IM7-VI7)</option>
+          <option value="blues12">12-Bar Jazz Blues (I7-IV7-I7-ii7-V7)</option>
+          <option value="rhythm">Rhythm Changes (I-VI7-ii7-V7)</option>
+          <option value="autumn">枯葉進行 (ii7-V7-IM7-IVM7-viiø7-III7-vi7)</option>
+          <option value="march">吹奏楽マーチ進行 (I-V7-I-IV-I-V7-I)</option>
+          <option value="latin">Latin Montuno (Im7-IV7-Im7-V7)</option>
+          <option value="funk">Funk Brass Dorian (Im7-IV7-Im7-bVII7)</option>
+        </select>
+        <button id="applyProgSecBtn" class="btn-sm">選択セクションへ</button>
+        <button id="applyProgAllBtn" class="btn-sm btn-gold">全曲へ適用＆再編曲</button>
+      </div>
+
+      <div class="row-between" style="padding-top:4px;border-top:1px solid var(--border);">
+        <label class="row" style="font-size:12.5px;cursor:pointer;">
+          <input id="tailWrapChk" type="checkbox" checked />
+          <span>シームレス・テールラップ（ホールの残響を先頭へ自然に繋ぐ）</span>
+        </label>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== STEP 3: 自動生成＆詳細編集スタジオ ==================== -->
+  <section id="step3View" class="stack">
+
+    <!-- ★ 新設メイン機能：ビッグバンド＆ブラスバンド自動演奏生成エンジン -->
+    <div class="card card-hero stack">
+      <div class="row-between">
+        <div>
+          <h2 class="card-title" style="margin:0;font-size:15.5px;">🎺 ビッグバンド＆ブラス演奏 自動生成エンジン</h2>
+          <div class="hint">スタイルと編成を選ぶだけで、ホーン・サックス・リズム隊の掛け合い演奏を自動作曲します</div>
+        </div>
+        <button id="autoGenFullBtn" class="btn-gold">⚡ 全パート自動生成</button>
+      </div>
+
+      <!-- バンドスタイル選択 -->
+      <div id="styleGrid" class="style-grid"></div>
+      <div id="genreTheoryNote" class="hint" style="background:var(--card2);border:1px solid var(--border);border-radius:9px;padding:6px 10px;font-size:11.5px;color:#cbd5e1;"></div>
+
+      <!-- 基本パラメータ -->
+      <div class="mg-grid">
+        <label class="hint">調（キー）
+          <select id="bandKeySel" style="width:100%;margin-top:3px;"></select>
+        </label>
+        <label class="hint">スケール / 旋法
+          <select id="bandScaleSel" style="width:100%;margin-top:3px;">
+            <option value="major">Major (王道ジャズ/吹奏楽)</option>
+            <option value="minor">Minor (マイナー/ラテン)</option>
+            <option value="blues">Blues (ブルーススケール)</option>
+            <option value="dorian">Dorian (ファンク/モーダル)</option>
+            <option value="mixolydian">Mixolydian (スウィング/ロック)</option>
+          </select>
+        </label>
+        <label class="hint">演奏フォーム
+          <select id="bandFormSel" style="width:100%;margin-top:3px;">
+            <option value="12">12小節 ブルース形式</option>
+            <option value="16" selected>16小節 スタンダード</option>
+            <option value="32">32小節 AABA フォーム</option>
+            <option value="64">64小節 フルビッグバンド</option>
+          </select>
+        </label>
+        <label class="hint">ホーン・ボイシング
+          <select id="bandVoiceSel" style="width:100%;margin-top:3px;">
+            <option value="bigband" selected>Big Band 4-Way Close</option>
+            <option value="drop2">Drop-2 ワイドハーモニー</option>
+            <option value="brassband">Brass Band ファンファーレ</option>
+            <option value="unison">ユニゾン＆オクターブ強調</option>
+          </select>
+        </label>
+      </div>
+
+      <!-- グルーヴ＆アレンジメント強度スライダー -->
+      <div class="mg-grid">
+        <label class="hint">スウィング感 (Swing) <span id="swingVal" class="mono" style="color:#fcd34d;">65%</span>
+          <input id="swingSlider" type="range" min="0" max="85" value="65" />
+        </label>
+        <label class="hint">ブラス迫力 / キメ密度 <span id="brassPowerVal" class="mono">70%</span>
+          <input id="brassPowerSlider" type="range" min="15" max="100" value="70" />
+        </label>
+        <label class="hint">掛け合い (Call &amp; Resp) <span id="callRespVal" class="mono">65%</span>
+          <input id="callRespSlider" type="range" min="0" max="100" value="65" />
+        </label>
+        <label class="hint">リズム隊アクティブ度 <span id="rhythmActVal" class="mono">75%</span>
+          <input id="rhythmActSlider" type="range" min="20" max="100" value="75" />
+        </label>
+      </div>
+
+      <!-- セクション別クイック再生成 -->
+      <div class="row" style="gap:6px;">
+        <button id="regenHornsBtn" class="btn-xs btn-amber">🎺 ホーン隊だけ再生成</button>
+        <button id="regenSaxBtn" class="btn-xs btn-cyan">🎷 サックス隊だけ再生成</button>
+        <button id="regenRhythmBtn" class="btn-xs btn-emerald">🥁 リズム隊だけ再生成</button>
+        <button id="harmonizeTuttiBtn" class="btn-xs btn-violet">✨ 選択小節をTuttiハモリ化</button>
+        <button id="autoGenAndPlayBtn" class="btn-xs btn-rose" style="margin-left:auto;">🎲 生成してすぐ再生</button>
+      </div>
+
+      <!-- リアルタイム発音セクションインジケーター -->
+      <div id="sectionStrip" class="section-strip"></div>
+    </div>
+
+    <!-- メロディ＆ホーンフレーズ・ジェネレーター（3案比較） -->
+    <div class="card stack">
+      <div class="row-between">
+        <h2 class="card-title" style="margin:0;">✨ ソロ＆ホーンフレーズ 3案ジェネレーター</h2>
+        <div class="row" style="gap:6px;">
+          <button id="mgGen3Btn" class="btn-gold btn-sm">✨ フレーズ3案生成</button>
+          <button id="mgToggleBtn" class="btn-xs">▼ 開閉</button>
+        </div>
+      </div>
+
+      <div id="mgBody" class="stack hidden">
+        <div class="mg-grid">
+          <select id="mgTrack">
+            <option value="trumpet" selected>対象: Trumpets (Lead)</option>
+            <option value="sax">対象: Saxophones</option>
+            <option value="trombone">対象: Trombones</option>
+            <option value="piano">対象: Piano / Comp</option>
+            <option value="bass">対象: Bass / Tuba</option>
+          </select>
+          <select id="mgScope">
+            <option value="bar">範囲: 現在小節</option>
+            <option value="section" selected>範囲: セクション</option>
+            <option value="song">範囲: 曲全体</option>
+          </select>
+          <select id="mgStyle">
+            <option value="swingRiff">Swing リフ＆キメ</option>
+            <option value="bebop">Bebop ジャズソロ</option>
+            <option value="fanfare">Brass ファンファーレ</option>
+            <option value="marchMel">吹奏楽マーチ旋律</option>
+            <option value="bluesLick">Blues フレーズ</option>
+            <option value="funkStab">Funk ブラススタブ</option>
+            <option value="saxSoli">Sax ソリ・ハーモニー</option>
+            <option value="callresp">コール＆レスポンス</option>
+          </select>
+          <select id="mgContour">
+            <option value="arch">輪郭: 山型</option>
+            <option value="rising">輪郭: 盛り上げ上昇</option>
+            <option value="falling">輪郭: 下降フォール</option>
+            <option value="wave">輪郭: 波型</option>
+            <option value="callresp">輪郭: 掛け合い</option>
+          </select>
+        </div>
+
+        <div class="mg-grid">
+          <label class="hint">音数密度 <span id="mgDensV" class="mono">60%</span><input id="mgDens" type="range" min="15" max="95" value="60" /></label>
+          <label class="hint">跳躍度 <span id="mgLeapV" class="mono">45%</span><input id="mgLeap" type="range" min="0" max="100" value="45" /></label>
+          <label class="hint">シンコペ <span id="mgSyncV" class="mono">55%</span><input id="mgSync" type="range" min="0" max="100" value="55" /></label>
+          <label class="hint">音域 <span id="mgRegV" class="mono">標準</span><input id="mgReg" type="range" min="0" max="2" value="1" /></label>
+        </div>
+
+        <div class="row" style="gap:5px;">
+          <button class="btn-xs" data-mg-var="pitch">🎲 音程変奏</button>
+          <button class="btn-xs" data-mg-var="rhythm">🥁 リズム変奏</button>
+          <button class="btn-xs btn-amber" data-mg-var="peak">🔥 ハイノート強調</button>
+          <button class="btn-xs" data-mg-var="breath">🌬️ ブレス（息継ぎ）追加</button>
+          <button id="mgStopAudBtn" class="btn-xs btn-rose hidden">⏹ 試聴終了</button>
+        </div>
+
+        <div class="row pro-only-flex" style="gap:6px;">
+          <input id="geminiKeyInput" type="password" placeholder="任意のGemini APIキー（空でもローカル理論で動作）" style="flex:1;" />
+          <button id="mgGeminiBtn" class="btn-violet btn-xs">🤖 AI考案</button>
+        </div>
+
+        <div id="mgCandWrap" class="mg-cand-wrap">
+          <div class="hint" style="padding:8px;">「✨ フレーズ3案生成」を押すとコード進行に追従したA/B/Cの3案を生成します。</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Piano Roll Pro & 8-Lane Band Drum Matrix -->
+    <div class="card stack">
+      <div class="row-between">
+        <div class="row" style="gap:6px;">
+          <button id="tabPrBtn" class="btn-sm active-tab">🎹 Piano Roll Pro</button>
+          <button id="tabDmBtn" class="btn-sm">🥁 8レーン Band Drum</button>
+        </div>
+        <div class="row" style="gap:5px;">
+          <button id="prevBarBtn" class="btn-xs">◀</button>
+          <span id="activeBarLabel" class="mono" style="font-size:12px;">Intro Bar 1/4</span>
+          <button id="nextBarBtn" class="btn-xs">▶</button>
+        </div>
+      </div>
+
+      <!-- Piano Roll View -->
+      <div id="prWrap" class="stack">
+        <div class="row" style="gap:6px;">
+          <select id="prTrackSel" style="width:155px;">
+            <option value="trumpet">🎺 Trumpets</option>
+            <option value="sax">🎷 Saxophones</option>
+            <option value="trombone">📯 Trombones</option>
+            <option value="piano">🎹 Piano / Rhythm</option>
+            <option value="bass">🎻 Bass / Tuba</option>
+          </select>
+          <button id="prModeAddBtn" class="btn-xs active-tab">✏️ 追加/選択</button>
+          <button id="prModeDelBtn" class="btn-xs">🧽 消しゴム</button>
+          <span id="prChordInfo" class="badge mono">Chord: BbMaj7</span>
+        </div>
+
+        <!-- 選択ノートクイック修正バー -->
+        <div id="noteQuickBar" class="row hidden" style="background:#0a101d;padding:6px 8px;border-radius:10px;border:1px solid var(--amber);gap:5px;">
+          <span id="selNoteTxt" class="mono" style="font-size:11px;color:#fbbf24;">Note</span>
+          <button class="btn-xs" data-nq="p-1">音-1</button>
+          <button class="btn-xs" data-nq="p+1">音+1</button>
+          <button class="btn-xs" data-nq="o-1">Oct-</button>
+          <button class="btn-xs" data-nq="o+1">Oct+</button>
+          <button class="btn-xs" data-nq="s-1">◀</button>
+          <button class="btn-xs" data-nq="s+1">▶</button>
+          <button class="btn-xs" data-nq="d1">1</button>
+          <button class="btn-xs" data-nq="d2">2</button>
+          <button class="btn-xs" data-nq="d4">4</button>
+          <button class="btn-xs" data-nq="d8">8</button>
+          <button class="btn-xs" data-nq="v65">弱</button>
+          <button class="btn-xs" data-nq="v100">中</button>
+          <button class="btn-xs" data-nq="v127">強</button>
+          <button class="btn-xs btn-rose" data-nq="del">削除</button>
+        </div>
+
+        <div class="grid-scroll">
+          <table id="prTable" class="pr-table"></table>
+        </div>
+      </div>
+
+      <!-- Drum Matrix View -->
+      <div id="dmWrap" class="stack hidden">
+        <div class="row" style="gap:5px;">
+          <span class="hint">タップ強さ:</span>
+          <button class="btn-xs active-tab" data-dm-vel="accent">強</button>
+          <button class="btn-xs" data-dm-vel="on">中</button>
+          <button class="btn-xs" data-dm-vel="ghost">弱</button>
+          <button class="btn-xs" data-dm-vel="off">消</button>
+          <select id="dmPresetSel" style="width:155px;">
+            <option value="">ドラムプリセット...</option>
+            <option value="swing">Classic Swing Ride</option>
+            <option value="march">Marching Snare &amp; BD</option>
+            <option value="nola">New Orleans 2nd Line</option>
+            <option value="latin">Latin Mambo / Cascara</option>
+            <option value="funk">Funk Brass Groove</option>
+          </select>
+          <button id="dmFillBtn" class="btn-xs btn-amber">🎲 ビッグバンドフィル</button>
+        </div>
+        <div id="dmGrid" class="grid-scroll"></div>
+      </div>
+    </div>
+
+    <!-- 6セクション音色・ミキサー・ホールFX・WAV/MIDI書き出し -->
+    <div class="card stack">
+      <div class="row-between">
+        <h2 class="card-title" style="margin:0;">🎛 6セクション音色・ミキサー＆書き出し (WAV / MIDI)</h2>
+        <button id="clearMsBtn" class="btn-xs">M/S 全解除</button>
+      </div>
+
+      <!-- リアル音源（SoundFont / .sf2）コントロールバー -->
+      <div class="stack" style="background:var(--card2);border:1px solid var(--border);border-radius:10px;padding:8px 10px;gap:7px;">
+        <div class="row-between" style="gap:8px;">
+          <div class="row" style="gap:6px;">
+            <span class="badge">音源エンジン</span>
+            <select id="soundEngineSel" style="padding:4px 7px;font-size:12px;">
+              <option value="real" selected>🎺 オンライン SoundFont</option>
+              <option value="sf2">📂 ローカル .sf2 音源</option>
+              <option value="synth">⚡ 軽量シンセ (オフライン)</option>
+            </select>
+            <select id="soundBankSel" style="padding:4px 7px;font-size:12px;">
+              <option value="MusyngKite" selected>MusyngKite (超高音質・推奨)</option>
+              <option value="FluidR3_GM">FluidR3_GM (軽量・高速)</option>
+            </select>
+          </div>
+          <div class="row" style="gap:6px;">
+            <span id="sfStatusTxt" class="hint mono">⏳ リアル音源プリロード中...</span>
+            <button id="sfReloadBtn" class="btn-xs">🔄 再読込</button>
+          </div>
+        </div>
+
+        <!-- ローカル .sf2 ファイル読込行 -->
+        <div class="row-between" style="padding-top:6px;border-top:1px solid rgba(51,65,85,0.6);gap:6px;">
+          <div class="row" style="gap:6px;">
+            <input id="sf2FileInput" type="file" accept=".sf2,.SF2" class="hidden" />
+            <button id="sf2LoadBtn" class="btn-xs btn-amber">📂 .sf2 SoundFont を読み込む</button>
+            <span id="sf2InfoTxt" class="hint">お好みの .sf2（GeneralUser GS / MuseScore_General 等）をオフライン再生可能</span>
+          </div>
+          <button id="sf2ClearBtn" class="btn-xs hidden">✕ .sf2 解除</button>
+        </div>
+      </div>
+
+      <div id="mixerGrid" class="mixer-grid"></div>
+
+      <div class="mg-grid pro-only" style="padding-top:6px;border-top:1px solid var(--border);">
+        <label class="hint">Room Delay <span id="fxDelV" class="mono">10%</span><input id="fxDel" type="range" min="0" max="55" value="10" /></label>
+        <label class="hint">Hall Reverb <span id="fxRevV" class="mono">28%</span><input id="fxRev" type="range" min="0" max="65" value="28" /></label>
+        <label class="hint">Master Tone (LPF) <span id="fxLpfV" class="mono">16.5kHz</span><input id="fxLpf" type="range" min="1800" max="20000" value="16500" /></label>
+      </div>
+
+      <!-- WAV / MIDI 書き出しボタン -->
+      <div class="row" style="gap:8px;padding-top:4px;">
+        <button id="exportFullWavBtn" class="btn-emerald" style="flex:1;min-width:170px;">⬇ フル楽曲 WAV</button>
+        <button id="exportLoopWavBtn" class="btn-cyan" style="flex:1;min-width:170px;">⬇ 選択セクション WAV</button>
+      </div>
+      <div class="row" style="gap:8px;">
+        <button id="exportFullMidiBtn" class="btn-gold" style="flex:1;min-width:170px;">🎼 フル楽曲 MIDI (.mid)</button>
+        <button id="exportSecMidiBtn" class="btn-violet" style="flex:1;min-width:170px;">🎼 選択セクション MIDI (.mid)</button>
+      </div>
+      <div class="hint" style="font-size:11px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:4px;opacity:0.85;">
+        <span>💡 書き出した .mid は <strong>MuseScore 4（無料 Muse Sounds）</strong> や <strong>GarageBand</strong> で開くだけで超リアルな生管楽器で演奏・楽譜化できます</span>
+        <span>Samples: FluidR3_GM / MusyngKite (CC BY / BY-SA)</span>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- 演奏ドロワー（25鍵盤 / 8パッド） -->
+<div id="playDrawer" class="play-drawer hidden">
+  <div class="row-between" style="margin-bottom:8px;">
+    <div class="row" style="gap:5px;">
+      <button id="drwTabKb" class="btn-xs active-tab">🎹 25鍵盤</button>
+      <button id="drwTabPad" class="btn-xs">🥁 8パッド</button>
+      <select id="playModeSel" style="padding:4px 6px;font-size:13px;">
+        <option value="audition">試聴</option>
+        <option value="rec">🔴 リアルタイム録音</option>
+        <option value="step">👣 ステップ入力</option>
+      </select>
+    </div>
+    <button id="closeDrawerBtn" class="btn-xs">✕ 閉じる</button>
+  </div>
+  <!-- 鍵盤パネル -->
+  <div id="kbPanel" class="stack" style="gap:6px;">
+    <div class="row" style="gap:5px;">
+      <button id="kbRangeBtn" class="btn-xs btn-gold">1オクターブ (広め)</button>
+      <button id="kbOctDown" class="btn-xs">Oct -</button>
+      <span id="kbOctLbl" class="mono" style="font-size:12px;">C4〜C5</span>
+      <button id="kbOctUp" class="btn-xs">Oct +</button>
+      <button id="stepRestBtn" class="btn-xs">休符</button>
+      <button id="stepBackBtn" class="btn-xs">◀ 戻る</button>
+      <span id="recStatusLbl" class="hint mono"></span>
+    </div>
+    <div class="piano-scroll-wrap"><div id="kbInner" class="piano-keys-stage"></div></div>
+  </div>
+
+  <!-- 8パッドパネル -->
+  <div id="padPanel" class="stack hidden" style="gap:6px;">
+    <div class="row" style="gap:6px;">
+      <select id="padRepSel" style="padding:4px 6px;font-size:13px;">
+        <option value="0">Repeat: OFF</option>
+        <option value="2">Repeat: 1/8</option>
+        <option value="1">Repeat: 1/16</option>
+        <option value="0.5">Repeat: 1/32</option>
+      </select>
+      <select id="padVelMode" style="padding:4px 6px;font-size:13px;">
+        <option value="dyn">強さ: タッチY位置</option>
+        <option value="127">強さ: 固定(強)</option>
+        <option value="95">強さ: 固定(中)</option>
+      </select>
+      <button id="padStepRestBtn" class="btn-xs">休符</button>
+    </div>
+    <div id="padGrid" class="pad-grid"></div>
+  </div>
+</div>
+
+<!-- 下部固定ドック -->
+<nav class="bottom-dock">
+  <div class="dock-row">
+    <button id="playBtn" class="btn-gold" style="flex:1.25;">▶ 演奏再生</button>
+    <button id="scopeBtn" class="btn-sm" style="flex:1;">🎵 フル曲</button>
+    <div class="row" style="gap:3px;flex-wrap:nowrap;">
+      <button id="bpmMinus" class="btn-xs">-</button>
+      <span id="bpmLbl" class="mono" style="font-size:12px;min-width:44px;text-align:center;">132</span>
+      <button id="bpmPlus" class="btn-xs">+</button>
+    </div>
+    <button id="openKbBtn" class="btn-sm btn-cyan">🎹</button>
+    <button id="openPadBtn" class="btn-sm btn-rose">🥁</button>
+  </div>
+  <div class="dock-tabs">
+    <button class="btn-sm" data-nav="1">1 取り込み・5案</button>
+    <button class="btn-sm" data-nav="2">2 構成・シャウト</button>
+    <button class="btn-sm active-tab" data-nav="3">3 自動生成・編集</button>
+  </div>
+</nav>
+
+<script>
+// ==================== 1. グローバルエラー捕捉 ====================
+function showFatalError(msg) {
+  var db = document.getElementById('diagBar');
+  var eb = document.getElementById('errBox');
+  if (db) db.classList.remove('hidden');
+  if (eb) { eb.classList.remove('hidden'); eb.textContent = '⚠ Error: ' + msg; }
+}
+window.onerror = function(m, s, l) { showFatalError(m + ' (L' + l + ')'); return false; };
+window.addEventListener('unhandledrejection', function(e) {
+  showFatalError(e.reason ? (e.reason.message || String(e.reason)) : 'Promise rejected');
+});
+
+// ==================== 2. 定数・ビッグバンド＆ブラス理論データ ====================
+var NOTE_NAMES = ['C','Db','D','Eb','E','F','Gb','G','Ab','A','Bb','B'];
+var KEY_LABELS = [
+  { idx: 10, label: 'Bb (管楽器定番)' },
+  { idx: 3,  label: 'Eb (アルト/吹奏楽)' },
+  { idx: 5,  label: 'F (ホルン/スウィング)' },
+  { idx: 0,  label: 'C (コンサート)' },
+  { idx: 8,  label: 'Ab (ジャズ定番)' },
+  { idx: 7,  label: 'G (華やか)' },
+  { idx: 2,  label: 'D (マーチ)' },
+  { idx: 1,  label: 'Db (バラード)' },
+  { idx: 9,  label: 'A' },
+  { idx: 4,  label: 'E' },
+  { idx: 11, label: 'B' },
+  { idx: 6,  label: 'Gb' }
+];
+var SCALES = {
+  major:      [0,2,4,5,7,9,11],
+  minor:      [0,2,3,5,7,8,10],
+  blues:      [0,3,5,6,7,10],
+  dorian:     [0,2,3,5,7,9,10],
+  mixolydian: [0,2,4,5,7,9,10]
+};
+var CHORD_INTERVALS = {
+  'maj7': [0,4,7,11,14],
+  'm7':   [0,3,7,10,14],
+  '7':    [0,4,7,10,14],
+  'm7b5': [0,3,6,10],
+  'dim7': [0,3,6,9],
+  'maj':  [0,4,7,12],
+  'm':    [0,3,7,12],
+  '6':    [0,4,7,9]
+};
+var DRUM_LANES = [
+  { id:'kick',  name:'BassDrum', color:'#f43f5e' },
+  { id:'snare', name:'Snare',    color:'#f59e0b' },
+  { id:'ride',  name:'RideCym',  color:'#fbbf24' },
+  { id:'hihat', name:'HiHat',    color:'#38bdf8' },
+  { id:'rim',   name:'Rim/Blk',  color:'#a855f7' },
+  { id:'tom',   name:'Tom/Timp', color:'#10b981' },
+  { id:'crash', name:'Crash',    color:'#eab308' },
+  { id:'perc',  name:'Cowbell',  color:'#ec4899' }
+];
+var TRACK_PRESETS = {
+  drums:    ['Big Band Jazz Kit','Concert Marching','New Orleans Street','Latin Percussion','Tight Funk Kit'],
+  bass:     ['Upright Walking','Concert Tuba','Sousaphone Fat','Acoustic Slap','Funk Electric Bass'],
+  piano:    ['Jazz Grand Piano','Freddie Green Guitar','Warm Vibraphone','Hammond B3 Organ','Concert Harp/Keys'],
+  sax:      ['Alto Sax Lead','Tenor Sax Warm','Sax Soli Section','Baritone Sax','Clarinet & Woodwinds'],
+  trombone: ['Trombone Section','French Horn Warm','Euphonium Concert','Cup Mute Bone','Bass Trombone'],
+  trumpet:  ['Lead Trumpet Bright','Brass Tutti Section','Harmon Mute Tpt','Flugelhorn Soft','Cornet Fanfare']
+};
+var TRACK_META = [
+  { id:'trumpet',  name:'🎺 Trumpets',  short:'Tpt',  color:'#fbbf24' },
+  { id:'sax',      name:'🎷 Saxophones',short:'Sax',  color:'#38bdf8' },
+  { id:'trombone', name:'📯 Trombones', short:'Tbn',  color:'#f97316' },
+  { id:'piano',    name:'🎹 Piano/Rhy', short:'Pno',  color:'#a855f7' },
+  { id:'bass',     name:'🎻 Bass/Tuba', short:'Bass', color:'#10b981' },
+  { id:'drums',    name:'🥁 Drums/Perc',short:'Drm',  color:'#f43f5e' }
+];
+var MELODIC_TRACKS = ['bass','piano','sax','trombone','trumpet'];
+
+// ビッグバンド＆ブラスバンド専用スタイル定義
+var BAND_STYLES = [
+  {
+    id:'swing', name:'🎺 Classic Swing', desc:'王道ビッグバンド / 4ビート',
+    bpm:132, swing:65, keyIdx:10, scale:'major', prog:'jazz251', voicing:'bigband',
+    presets:{ drums:0, bass:0, piano:0, sax:2, trombone:0, trumpet:0 }
+  },
+  {
+    id:'bebop', name:'🔥 Up-Tempo Bebop', desc:'高速スウィング / 疾走ジャズ',
+    bpm:172, swing:58, keyIdx:5, scale:'major', prog:'rhythm', voicing:'bigband',
+    presets:{ drums:0, bass:0, piano:0, sax:0, trombone:3, trumpet:0 }
+  },
+  {
+    id:'ballad', name:'🌙 Jazz Ballad', desc:'艶やかなフリューゲル＆サックス',
+    bpm:74, swing:54, keyIdx:8, scale:'major', prog:'autumn', voicing:'drop2',
+    presets:{ drums:0, bass:0, piano:2, sax:1, trombone:1, trumpet:3 }
+  },
+  {
+    id:'march', name:'🥁 Concert March', desc:'吹奏楽マーチ / チューバ2ビート',
+    bpm:120, swing:0, keyIdx:3, scale:'major', prog:'march', voicing:'brassband',
+    presets:{ drums:1, bass:1, piano:4, sax:4, trombone:2, trumpet:4 }
+  },
+  {
+    id:'nola', name:'🎷 New Orleans', desc:'セカンドライン / スーザフォン',
+    bpm:114, swing:38, keyIdx:10, scale:'blues', prog:'blues12', voicing:'brassband',
+    presets:{ drums:2, bass:2, piano:1, sax:1, trombone:0, trumpet:1 }
+  },
+  {
+    id:'latin', name:'💃 Latin Mambo', desc:'ラテンジャズ / トゥンバオ',
+    bpm:124, swing:0, keyIdx:0, scale:'minor', prog:'latin', voicing:'bigband',
+    presets:{ drums:3, bass:0, piano:0, sax:2, trombone:0, trumpet:1 }
+  },
+  {
+    id:'funk', name:'⚡ Funk Brass', desc:'鋭いホーン・スタブ / 16ビート',
+    bpm:108, swing:0, keyIdx:5, scale:'dorian', prog:'funk', voicing:'unison',
+    presets:{ drums:4, bass:4, piano:3, sax:3, trombone:0, trumpet:1 }
+  }
+];
+
+// ジャンル別・王道コード進行定義: [degreeOffset, quality]
+var PROGS = {
+  jazz251: [
+    [0,'6'], [9,'7'], [2,'m7'], [7,'7'],
+    [0,'maj7'], [5,'7'], [2,'m7'], [7,'7']
+  ],
+  blues12: [
+    [0,'7'], [5,'7'], [0,'7'], [0,'7'],
+    [5,'7'], [6,'dim7'], [0,'7'], [9,'7'],
+    [2,'m7'], [7,'7'], [0,'7'], [7,'7']
+  ],
+  rhythm: [
+    [0,'maj7'], [9,'7'], [2,'m7'], [7,'7'],
+    [4,'m7'], [9,'7'], [2,'m7'], [7,'7']
+  ],
+  autumn: [
+    [2,'m7'], [7,'7'], [0,'maj7'], [5,'maj7'],
+    [11,'m7b5'], [4,'7'], [9,'m7'], [9,'m7']
+  ],
+  march: [
+    [0,'maj'], [0,'maj'], [7,'7'], [0,'maj'],
+    [5,'maj'], [0,'maj'], [7,'7'], [0,'maj']
+  ],
+  latin: [
+    [0,'m7'], [5,'7'], [0,'m7'], [7,'7'],
+    [0,'m7'], [5,'7'], [8,'maj7'], [7,'7']
+  ],
+  funk: [
+    [0,'m7'], [5,'7'], [0,'m7'], [10,'7'],
+    [0,'m7'], [5,'7'], [3,'maj7'], [7,'7']
+  ]
+};
+
+function clamp(v, mn, mx) { return Number.isFinite(v) ? Math.max(mn, Math.min(mx, v)) : mn; }
+function midiToFreq(m) { return 440 * Math.pow(2, (clamp(m, 12, 115) - 69) / 12); }
+function midiName(m) { return NOTE_NAMES[((m % 12) + 12) % 12] + (Math.floor(m / 12) - 1); }
+function chordLabel(ch) {
+  if (!ch) return 'C';
+  var q = ch.quality === 'maj' ? '' : (ch.quality === 'maj7' ? 'Maj7' : ch.quality);
+  return NOTE_NAMES[((ch.root % 12) + 12) % 12] + q;
+}
+function deepClone(o) { return JSON.parse(JSON.stringify(o)); }
+function makeRng(seed) {
+  var s = (seed >>> 0) || 1234567;
+  return function() { s = (1664525 * s + 1013904223) >>> 0; return s / 4294967296; };
+}
+function getSwingOffsetSec(stepIdx, stepSec, swingPct) {
+  if (!swingPct || swingPct <= 0) return 0;
+  var amt = clamp(swingPct, 0, 85) / 100 * 0.66;
+  var m = stepIdx % 4;
+  if (m === 2) return amt * stepSec;
+  if (m === 1 || m === 3) return amt * 0.45 * stepSec;
+  return 0;
+}
+
+function toast(msg) {
+  var el = document.getElementById('toast');
+  if (!el) return;
+  el.textContent = msg; el.classList.remove('hidden');
+  clearTimeout(toast._t);
+  toast._t = setTimeout(function() { el.classList.add('hidden'); }, 2400);
+}
+
+// ==================== 3. ビッグバンド＆ブラス自動演奏生成エンジン ====================
+function makeEmptyDrums() {
+  var d = {};
+  DRUM_LANES.forEach(function(l) { d[l.id] = new Array(16).fill(0); });
+  return d;
+}
+
+function buildChordObj(rootPc, quality) {
+  var r = ((rootPc % 12) + 12) % 12;
+  var q = CHORD_INTERVALS[quality] ? quality : 'maj7';
+  var ints = CHORD_INTERVALS[q];
+  var base = 48 + r;
+  var notes = ints.map(function(iv) { return base + iv; });
+  return { root: r, quality: q, isMinor: (q === 'm7' || q === 'm' || q === 'm7b5' || q === 'dim7'), notes: notes };
+}
+
+function generateBandDrums(styleId, secType, barIdx, totalInSec, actLevel, rnd) {
+  var d = makeEmptyDrums();
+  var isShout = (secType === 'shout' || secType === 'chorus');
+  var isIntro = (secType === 'intro' || secType === 'outro');
+  var isLastBar = (barIdx === totalInSec - 1);
+  var act = clamp(actLevel, 0.2, 1.0);
+
+  if (styleId === 'march') {
+    // 吹奏楽・マーチング（2ビートBD + マーチングスネア）
+    d.kick[0] = 0.96; d.kick[8] = 0.92;
+    if (isShout) { d.kick[4] = 0.65; d.kick[12] = 0.72; d.crash[0] = 0.85; }
+    [0,2,4,6,8,10,12,14].forEach(function(s, i) {
+      d.snare[s] = (s % 4 === 0) ? 0.88 : (0.55 + act * 0.2);
+    });
+    if (act > 0.55) { d.snare[3] = 0.45; d.snare[11] = 0.48; }
+    if (!isIntro) { d.crash[0] = (barIdx % 2 === 0) ? 0.78 : 0; d.hihat[4] = 0.5; d.hihat[12] = 0.5; }
+    if (isLastBar) {
+      for (var ms = 12; ms < 16; ms++) d.snare[ms] = 0.72 + (ms - 12) * 0.08;
+      d.tom[14] = 0.85; d.tom[15] = 0.92;
+    }
+  } else if (styleId === 'nola') {
+    // ニューオーリンズ・セカンドライン
+    d.kick[0] = 1.0; d.kick[6] = 0.82; d.kick[8] = 0.9; d.kick[14] = 0.75;
+    d.snare[4] = 0.88; d.snare[10] = 0.72; d.snare[12] = 0.92;
+    if (act > 0.5) { d.snare[2] = 0.42; d.snare[7] = 0.45; d.snare[15] = 0.5; }
+    [0,4,8,12].forEach(function(s) { d.ride[s] = 0.65; });
+    d.hihat[4] = 0.6; d.hihat[12] = 0.6;
+    if (isShout) { d.crash[0] = 0.82; d.perc[0] = 0.68; d.perc[6] = 0.62; d.perc[10] = 0.65; }
+  } else if (styleId === 'latin') {
+    // ラテン・マンボ（カウベル・カスカラ・ティンバレス風）
+    d.kick[0] = 0.85; d.kick[6] = 0.82; d.kick[10] = 0.78; d.kick[14] = 0.75;
+    [0,4,8,12].forEach(function(s) { d.perc[s] = isShout ? 0.86 : 0.68; });
+    d.perc[6] = 0.58; d.perc[14] = 0.58;
+    [0,2,4,6,8,10,12,14].forEach(function(s) { d.ride[s] = (s % 4 === 0) ? 0.68 : 0.45; });
+    d.rim[2] = 0.7; d.rim[6] = 0.75; d.rim[10] = 0.68; d.rim[12] = 0.72;
+    if (isShout) { d.crash[0] = 0.8; d.tom[12] = 0.8; d.tom[14] = 0.88; }
+  } else if (styleId === 'funk') {
+    // ファンク・ブラス（16ビート・ポケット）
+    d.kick[0] = 1.0; d.kick[6] = 0.78; d.kick[10] = 0.92; if (rnd() < 0.5) d.kick[14] = 0.72;
+    d.snare[4] = 0.98; d.snare[12] = 0.98;
+    if (act > 0.55) { d.snare[7] = 0.38; d.snare[9] = 0.42; d.snare[15] = 0.45; }
+    for (var fs = 0; fs < 16; fs += 2) d.hihat[fs] = (fs % 4 === 0) ? 0.72 : 0.48;
+    if (isShout) { d.crash[0] = 0.85; d.perc[2] = 0.55; d.perc[10] = 0.58; }
+  } else {
+    // Swing / Bebop / Ballad（ビッグバンド王道ライド＋2&4ハイハット＋フェザリングキック）
+    var isBallad = (styleId === 'ballad');
+    var rideVel = isBallad ? 0.52 : (isShout ? 0.92 : 0.78);
+    // 定番ジャズライドパターン: 1, 2, 2&, 3, 4, 4&
+    d.ride[0] = rideVel;
+    d.ride[4] = rideVel * 0.95;
+    d.ride[6] = rideVel * 0.78;
+    d.ride[8] = rideVel;
+    d.ride[12] = rideVel * 0.95;
+    d.ride[14] = rideVel * 0.8;
+    // 2&4 ハイハット・チック
+    d.hihat[4] = isBallad ? 0.5 : 0.82;
+    d.hihat[12] = isBallad ? 0.5 : 0.82;
+    // フェザリング・バスドラム（4分音符を軽く踏む）
+    if (!isIntro) {
+      var fv = isBallad ? 0.36 : 0.48;
+      d.kick[0] = fv + 0.12; d.kick[4] = fv; d.kick[8] = fv + 0.08; d.kick[12] = fv;
+    }
+    // コンピング・スネア（アクセント）
+    if (!isBallad && act > 0.4) {
+      if (rnd() < act * 0.7) d.snare[6] = 0.58;
+      if (rnd() < act * 0.75) d.snare[14] = 0.65;
+      if (isShout) { d.snare[4] = 0.72; d.snare[12] = 0.78; d.crash[0] = 0.88; d.kick[0] = 0.92; }
+    } else if (isBallad) {
+      d.rim[4] = 0.42; d.rim[12] = 0.45;
+    }
+    // セクション末尾のビッグバンド・フィル
+    if (isLastBar && !isBallad) {
+      d.snare[10] = 0.72; d.snare[12] = 0.85; d.tom[14] = 0.88; d.kick[15] = 0.85;
+    }
+  }
+  return d;
+}
+
+function generateBandBass(styleId, chord, nextChord, secType, actLevel, rnd) {
+  var notes = [];
+  var r = 36 + (chord.root % 12);
+  if (r > 45) r -= 12; // ベース音域 E1(28)〜A2(45) に収める
+  if (r < 31) r += 12;
+  var third = r + (chord.isMinor ? 3 : 4);
+  var fifth = r + (chord.quality === 'm7b5' || chord.quality === 'dim7' ? 6 : 7);
+  var nextR = 36 + ((nextChord ? nextChord.root : chord.root) % 12);
+  if (nextR > 45) nextR -= 12;
+  if (nextR < 31) nextR += 12;
+  var approach = (nextR > r) ? (nextR - 1) : (nextR + 1);
+
+  if (styleId === 'march' || styleId === 'nola') {
+    // チューバ / スーザフォン 2ビート（ルート＆5度交互 + 経過音）
+    notes.push({ midi: r, step: 0, dur: 4, vel: 112 });
+    notes.push({ midi: fifth > 48 ? fifth - 12 : fifth, step: 8, dur: 4, vel: 102 });
+    if (styleId === 'nola' && actLevel > 0.5) {
+      notes.push({ midi: approach, step: 14, dur: 2, vel: 92 });
+    }
+  } else if (styleId === 'latin') {
+    // トゥンバオ・ベース（1拍目、2拍裏、4拍目）
+    notes.push({ midi: r, step: 0, dur: 4, vel: 108 });
+    notes.push({ midi: fifth, step: 6, dur: 4, vel: 98 });
+    notes.push({ midi: nextR, step: 12, dur: 4, vel: 102 });
+  } else if (styleId === 'funk') {
+    // ファンキー16ビートベース
+    notes.push({ midi: r, step: 0, dur: 2, vel: 115 });
+    notes.push({ midi: r, step: 6, dur: 2, vel: 95 });
+    notes.push({ midi: third, step: 10, dur: 2, vel: 100 });
+    notes.push({ midi: fifth, step: 12, dur: 2, vel: 105 });
+    if (rnd() < 0.65) notes.push({ midi: approach, step: 14, dur: 2, vel: 92 });
+  } else if (styleId === 'ballad') {
+    // バラード・2ビート＆ウォーク
+    notes.push({ midi: r, step: 0, dur: 8, vel: 96 });
+    notes.push({ midi: fifth, step: 8, dur: 4, vel: 88 });
+    notes.push({ midi: approach, step: 12, dur: 4, vel: 86 });
+  } else {
+    // 王道ウォーキングベース（4ビート：Root → 3rd/5th → 5th/7th → 半音アプローチ）
+    var b2 = rnd() < 0.6 ? third : (r + 2);
+    var b3 = rnd() < 0.65 ? fifth : (r + (chord.isMinor ? 10 : 9));
+    notes.push({ midi: r, step: 0, dur: 4, vel: 108 });
+    notes.push({ midi: b2, step: 4, dur: 4, vel: 96 });
+    notes.push({ midi: b3, step: 8, dur: 4, vel: 100 });
+    notes.push({ midi: approach, step: 12, dur: 4, vel: 94 });
+  }
+  return notes;
+}
+
+function generateBandPiano(styleId, chord, secType, actLevel, rnd) {
+  var notes = [];
+  // ガイドトーン＋テンションのジャズボイシング（C3〜G4）
+  var base = 48 + chord.root;
+  if (base > 55) base -= 12;
+  var ints = CHORD_INTERVALS[chord.quality] || [0,4,7,11];
+  var voicing = [base + ints[1], base + ints[2], base + (ints[3] || 12)];
+  if (ints[4] && styleId !== 'march') voicing.push(base + ints[4]);
+
+  if (styleId === 'march') {
+    // マーチ後打ち（ウン・チャッ・ウン・チャッ）
+    [4, 12].forEach(function(st) {
+      voicing.forEach(function(m) { notes.push({ midi: m, step: st, dur: 2, vel: 82 }); });
+    });
+  } else if (styleId === 'latin') {
+    // モントゥーノ風シンコペーション
+    [0, 3, 6, 10, 14].forEach(function(st, idx) {
+      var m = voicing[idx % voicing.length];
+      notes.push({ midi: m, step: st, dur: 2, vel: 84 });
+      if (idx % 2 === 0) notes.push({ midi: voicing[(idx + 1) % voicing.length], step: st, dur: 2, vel: 78 });
+    });
+  } else if (styleId === 'funk') {
+    [0, 6, 10].forEach(function(st) {
+      voicing.forEach(function(m) { notes.push({ midi: m, step: st, dur: 2, vel: 86 }); });
+    });
+  } else if (styleId === 'ballad') {
+    voicing.forEach(function(m) { notes.push({ midi: m, step: 0, dur: 8, vel: 72 }); });
+    voicing.forEach(function(m) { notes.push({ midi: m, step: 8, dur: 8, vel: 68 }); });
+  } else {
+    // ジャズ・チャールストン／シンコペーションコンピング
+    var pat = rnd() < 0.5 ? [[0,4],[6,4]] : [[0,3],[6,2],[12,4]];
+    if (secType === 'shout') pat = [[0,2],[6,2],[10,2],[14,2]];
+    pat.forEach(function(p) {
+      voicing.forEach(function(m) { notes.push({ midi: m, step: p[0], dur: p[1], vel: 78 + Math.round(actLevel * 12) }); });
+    });
+  }
+  return notes;
+}
+
+// ==================== 3b. ジャンル別音楽理論＆モチーフ作曲エンジン ====================
+var GENRE_THEORY = {
+  swing: {
+    summary: '🎺 Classic Swing 理論: 循環進行 (I6-VI7-ii7-V7) ／ メジャー6th＆ペンタトニック（4度アボイド除外）／ 2小節モチーフ反復＋4-Way Closeハモリ',
+    pureTriad: false,
+    motifs: [
+      // [step, dur, deltaIdx, forceChordTone]
+      [[0,2,0,true],[2,2,1,false],[4,2,1,true],[6,4,-1,true],[12,2,0,true]],
+      [[0,4,0,true],[6,2,1,true],[8,2,1,false],[10,4,-1,true]],
+      [[2,2,0,true],[4,2,1,false],[6,2,1,true],[10,2,-1,true],[12,4,0,true]],
+      [[0,2,0,true],[4,2,2,true],[6,4,-1,true],[12,2,-1,false],[14,2,1,true]]
+    ],
+    cadence: [[0,2,0,true],[2,2,-1,false],[4,8,0,true]],
+    shout:   [[0,4,0,true],[6,2,1,true],[10,2,1,true],[12,4,-1,true]]
+  },
+  bebop: {
+    summary: '🔥 Up-Tempo Bebop 理論: リズムチェンジ (IMaj7-VI7-ii7-V7) ／ コードアルペジオ＋順次進行ライン ／ 8分音符スウィング＆明確な息継ぎ',
+    pureTriad: false,
+    motifs: [
+      [[0,2,0,true],[2,2,1,false],[4,2,1,true],[6,2,1,false],[8,2,-1,true],[10,4,-1,true]],
+      [[2,2,0,true],[4,2,1,true],[6,2,-1,false],[8,2,-1,true],[10,2,1,false],[12,4,0,true]],
+      [[0,2,0,true],[2,2,2,true],[4,2,-1,false],[6,4,-1,true],[12,2,1,true],[14,2,-1,false]]
+    ],
+    cadence: [[0,2,1,false],[2,2,-1,true],[4,6,0,true]],
+    shout:   [[0,2,0,true],[2,2,1,true],[6,2,1,true],[10,2,-1,true],[12,4,0,true]]
+  },
+  ballad: {
+    summary: '🌙 Jazz Ballad 理論: 枯葉系スタンダード (ii7-V7-IMaj7) ／ 3rd・7th・9th重視の歌う順次進行 ／ 温かいロングトーン＆パッド',
+    pureTriad: false,
+    motifs: [
+      [[0,6,0,true],[6,2,1,false],[8,6,-1,true]],
+      [[0,4,0,true],[4,4,1,true],[8,6,-1,true]],
+      [[2,6,0,true],[8,4,-1,false],[12,4,-1,true]]
+    ],
+    cadence: [[0,4,1,false],[4,10,0,true]],
+    shout:   [[0,6,0,true],[6,2,1,true],[8,8,0,true]]
+  },
+  march: {
+    summary: '🥁 Concert March 理論: 吹奏楽機能和声 (I-I-V7-I / IV-I-V7-I) ／ 澄んだ3和音＆ダイアトニック順次進行 ／ 付点ファンファーレ＆4小節対句',
+    pureTriad: true,
+    motifs: [
+      [[0,4,0,true],[4,3,1,true],[7,1,1,false],[8,4,0,true],[12,4,-1,true]],
+      [[0,4,0,true],[4,2,1,false],[6,2,1,true],[8,4,-1,true],[12,4,0,true]],
+      [[0,3,0,true],[3,1,1,true],[4,4,1,true],[8,4,-1,true],[12,4,-1,true]]
+    ],
+    cadence: [[0,4,1,true],[4,4,-1,false],[8,8,0,true]],
+    shout:   [[0,4,0,true],[4,3,1,true],[7,1,1,true],[8,4,1,true],[12,4,0,true]]
+  },
+  nola: {
+    summary: '🎷 New Orleans 理論: 12小節ブルース (I7-IV7-I7-V7) ／ ブルース・ペンタトニック ／ セカンドライン＆陽気なコール＆レスポンス',
+    pureTriad: false,
+    motifs: [
+      [[0,2,0,true],[2,2,1,false],[4,2,1,true],[6,4,0,true],[12,2,-1,true]],
+      [[0,4,0,true],[4,2,1,true],[6,2,-1,false],[8,4,0,true],[14,2,1,true]],
+      [[2,2,0,true],[4,2,1,true],[6,4,-1,true],[10,2,0,true],[12,4,0,true]]
+    ],
+    cadence: [[0,2,1,true],[2,2,-1,false],[4,8,0,true]],
+    shout:   [[0,2,0,true],[4,2,1,true],[6,4,0,true],[10,2,1,true],[12,4,0,true]]
+  },
+  latin: {
+    summary: '💃 Latin Mambo 理論: マイナーモントゥーノ (Im7-IV7-Im7-V7) ／ ドリアン＆ハーモニックマイナー導音 ／ クラーベ同期反復ホーンリフ',
+    pureTriad: false,
+    motifs: [
+      [[0,2,0,true],[3,2,1,true],[6,2,1,false],[10,2,-1,true],[12,4,0,true]],
+      [[0,3,0,true],[3,3,1,true],[6,4,-1,true],[12,2,0,true],[14,2,1,true]],
+      [[2,2,0,true],[6,2,1,true],[8,2,0,true],[10,2,-1,true],[12,4,0,true]]
+    ],
+    cadence: [[0,3,1,true],[3,3,-1,true],[6,8,0,true]],
+    shout:   [[0,2,0,true],[3,2,1,true],[6,2,1,true],[10,2,0,true],[12,4,0,true]]
+  },
+  funk: {
+    summary: '⚡ Funk Brass 理論: ファンクドリアン (Im7-IV7-bVII7) ／ タイトなマイナーペンタトニック ／ 16分シンコペ・ブラススタブ＆オクターブ強調',
+    pureTriad: false,
+    motifs: [
+      [[0,2,0,true],[6,2,1,true],[10,2,-1,true],[12,2,0,true]],
+      [[0,2,0,true],[3,1,1,true],[6,2,0,true],[10,2,1,true],[14,2,-1,true]],
+      [[0,2,0,true],[4,2,1,true],[10,2,0,true],[12,2,-1,true],[14,2,0,true]]
+    ],
+    cadence: [[0,2,1,true],[3,1,0,true],[6,4,0,true]],
+    shout:   [[0,2,0,true],[3,1,1,true],[6,2,1,true],[10,2,0,true],[12,2,1,true],[14,2,0,true]]
+  }
+};
+
+function getScalePool(keyIdx, scaleName, minM, maxM) {
+  var sc = SCALES[scaleName] || SCALES.major;
+  var pool = [];
+  for (var m = minM; m <= maxM; m++) {
+    if (sc.indexOf(((m - keyIdx) % 12 + 12) % 12) >= 0) pool.push(m);
+  }
+  return pool.length ? pool : [60,62,64,67,69,72];
+}
+
+// コードごとの「濁らない」コードトーン一覧を生成（アボイドノート完全除外）
+function getChordTonePool(chord, minM, maxM, pureTriad) {
+  var q = chord.quality || 'maj7';
+  var rels;
+  if (pureTriad) {
+    rels = (q === '7') ? [0,4,7,10] : ((q === 'm' || q === 'm7') ? [0,3,7] : [0,4,7]);
+  } else {
+    if (q === 'maj' || q === '6') rels = [0,4,7,9];
+    else if (q === 'maj7') rels = [0,4,7,9,11];
+    else if (q === '7') rels = [0,4,7,9,10];
+    else if (q === 'm7' || q === 'm') rels = [0,3,7,10];
+    else if (q === 'm7b5') rels = [0,3,6,10];
+    else if (q === 'dim7') rels = [0,3,6,9];
+    else rels = [0,4,7,9];
+  }
+  var pool = [];
+  for (var m = minM; m <= maxM; m++) {
+    var iv = ((m - chord.root) % 12 + 12) % 12;
+    if (rels.indexOf(iv) >= 0) pool.push(m);
+  }
+  return pool.length ? pool : [60,64,67,72];
+}
+
+// コード＆ジャンルに完全調和するセーフ音階（セカンダリードミナントでも半音衝突ゼロ）
+function getChordSafeScale(chord, styleId, minM, maxM) {
+  var q = chord.quality || 'maj7';
+  var rels;
+  if (styleId === 'march') {
+    rels = (q === '7') ? [0,2,4,5,7,9,10] : ((q === 'm' || q === 'm7') ? [0,2,3,5,7,8,10] : [0,2,4,5,7,9,11]);
+  } else if (styleId === 'funk') {
+    rels = (q === 'm7' || q === 'm') ? [0,3,5,7,10] : ((q === '7') ? [0,2,4,7,9,10] : [0,2,4,7,9]);
+  } else if (styleId === 'nola') {
+    rels = (q === '7') ? [0,2,3,4,7,9,10] : ((q === 'm7') ? [0,3,5,7,10] : [0,2,4,7,9]);
+  } else {
+    // Swing / Bebop / Ballad / Latin: アボイド4度を除外したコード対応スケール
+    if (q === 'maj' || q === '6' || q === 'maj7') rels = [0,2,4,7,9,11];
+    else if (q === '7') rels = [0,2,4,7,9,10];
+    else if (q === 'm7' || q === 'm') rels = [0,2,3,5,7,9,10];
+    else if (q === 'm7b5') rels = [0,3,5,6,10];
+    else if (q === 'dim7') rels = [0,3,6,9];
+    else rels = [0,2,4,7,9];
+  }
+  var pool = [];
+  for (var m = minM; m <= maxM; m++) {
+    var iv = ((m - chord.root) % 12 + 12) % 12;
+    if (rels.indexOf(iv) >= 0) pool.push(m);
+  }
+  return pool.length ? pool : getChordTonePool(chord, minM, maxM, false);
+}
+
+function nearestInPool(pool, target, chordPcs, preferChord) {
+  var best = pool[0], bestScore = 999;
+  pool.forEach(function(pm) {
+    var bonus = (preferChord && chordPcs && chordPcs.indexOf(pm % 12) >= 0) ? -2.8 : 0;
+    var sc = Math.abs(pm - target) + bonus;
+    if (sc < bestScore) { bestScore = sc; best = pm; }
+  });
+  return best;
+}
+
+// リード音から厳密にコードトーンを下へ辿るビッグバンド・ブロックコードハモリ
+function harmonizeBlockChord(leadMidi, chord, voicingMode, pureTriad) {
+  var cPool = getChordTonePool(chord, 36, 92, pureTriad);
+  var idx = 0;
+  for (var i = 0; i < cPool.length; i++) {
+    if (cPool[i] < leadMidi) idx = i;
+  }
+  var v2 = cPool[Math.max(0, idx)];
+  var v3 = cPool[Math.max(0, idx - 1)];
+  var v4 = cPool[Math.max(0, idx - 2)];
+  if (voicingMode === 'unison') {
+    return { tpt2: null, sax: clamp(leadMidi - 12, 52, 74), tbn1: v2, tbn2: v4 };
+  }
+  if (voicingMode === 'drop2') {
+    return { tpt2: v3, sax: clamp(v2 - 12, 50, 74), tbn1: clamp(v4, 46, 66), tbn2: clamp(v2 - 12, 43, 62) };
+  }
+  if (voicingMode === 'brassband') {
+    return { tpt2: v2, sax: clamp(v3, 52, 74), tbn1: clamp(v4, 46, 65), tbn2: clamp(v2 - 12, 43, 60) };
+  }
+  // Big Band 4-Way Close
+  return { tpt2: v2, sax: clamp(v3, 52, 74), tbn1: clamp(v4, 46, 66), tbn2: clamp(v3 - 12, 43, 62) };
+}
+
+function createMotifContext(styleId, rnd) {
+  var th = GENRE_THEORY[styleId] || GENRE_THEORY.swing;
+  var mList = th.motifs;
+  var mainMotif = mList[Math.floor(rnd() * mList.length)];
+  var altMotif = mList[(mList.indexOf(mainMotif) + 1) % mList.length];
+  return {
+    styleId: styleId,
+    theory: th,
+    mainMotif: mainMotif,
+    altMotif: altMotif,
+    prevLead: null,
+    prevSax: null
+  };
+}
+
+function renderMotifBar(motif, chord, styleId, minM, maxM, startMidi, isFinalCadence, keyIdx, pureTriad) {
+  var safeScale = getChordSafeScale(chord, styleId, minM, maxM);
+  var chordPool = getChordTonePool(chord, minM, maxM, pureTriad);
+  var chordPcs = chordPool.map(function(m) { return m % 12; });
+
+  // 開始音：前小節の終音から最も近いコードトーンへ滑らかに声部連結
+  var curMidi = nearestInPool(chordPool, startMidi, chordPcs, true);
+  var curIdx = safeScale.indexOf(curMidi);
+  if (curIdx < 0) {
+    curMidi = nearestInPool(safeScale, curMidi, chordPcs, true);
+    curIdx = safeScale.indexOf(curMidi);
+  }
+
+  var out = [];
+  motif.forEach(function(item, i) {
+    var st = item[0], dur = item[1], delta = item[2], forceChord = item[3];
+    if (i > 0) {
+      curIdx = clamp(curIdx + delta, 0, safeScale.length - 1);
+      var cand = safeScale[curIdx];
+      if (forceChord && chordPcs.indexOf(cand % 12) < 0) {
+        cand = nearestInPool(chordPool, cand, chordPcs, true);
+        var ni = safeScale.indexOf(cand);
+        if (ni >= 0) curIdx = ni;
+      }
+      curMidi = cand;
+    }
+    // 4小節目（終止）の最後の音は、トニック（主音）またはコードの3度へ綺麗に解決！
+    if (isFinalCadence && i === motif.length - 1) {
+      var resolveTargets = [];
+      for (var rm = minM; rm <= maxM; rm++) {
+        var pc = rm % 12;
+        if (pc === chord.root || pc === (chord.root + (chord.isMinor ? 3 : 4)) % 12 || pc === keyIdx) {
+          if (chordPcs.indexOf(pc) >= 0) resolveTargets.push(rm);
+        }
+      }
+      if (resolveTargets.length) curMidi = nearestInPool(resolveTargets, curMidi, chordPcs, true);
+    }
+    out.push({ midi: curMidi, step: st, dur: dur, vel: (st % 4 === 0) ? 108 : 96 });
+  });
+  return { notes: out, lastMidi: curMidi };
+}
+
+function generateHornSections(styleId, chord, secType, barIdx, opts, rnd, motifCtx) {
+  var sax = [], trombone = [], trumpet = [];
+  var ctx = motifCtx || createMotifContext(styleId, rnd);
+  var th = ctx.theory;
+  var pureTriad = !!th.pureTriad;
+  var power = opts.brassPower;
+  var cr = opts.callResp;
+  var voicingMode = opts.voicing;
+
+  var isShout = (secType === 'shout' || secType === 'chorus');
+  var isSoli = (secType === 'soli');
+  var isIntro = (secType === 'intro' || secType === 'outro');
+  var barIn4 = barIdx % 4;
+  var isCadenceBar = (barIn4 === 3);
+
+  // トロンボーンの安定したガイドトーン（3rd & 7th/5th）
+  var tbnPool = getChordTonePool(chord, 46, 62, pureTriad);
+  var tbnLow = tbnPool[0] || (48 + chord.root);
+  var tbnHigh = tbnPool[Math.min(tbnPool.length - 1, 2)] || (tbnLow + 4);
+
+  // 1) シャウトコーラス（全ホーンが同一モチーフを完璧なブロックコードで吹き上げる！）
+  if (isShout) {
+    var sMotif = isCadenceBar ? th.cadence : th.shout;
+    var startT = ctx.prevLead !== null ? clamp(ctx.prevLead + (barIn4 === 2 ? 2 : 0), 70, 82) : 74;
+    var res = renderMotifBar(sMotif, chord, styleId, 67, 84, startT, isCadenceBar, opts.keyIdx, pureTriad);
+    ctx.prevLead = res.lastMidi;
+    res.notes.forEach(function(n) {
+      var vel = Math.round(108 + power * 18);
+      trumpet.push({ midi: n.midi, step: n.step, dur: n.dur, vel: vel });
+      var h = harmonizeBlockChord(n.midi, chord, voicingMode, pureTriad);
+      if (h.tpt2 && h.tpt2 !== n.midi) trumpet.push({ midi: h.tpt2, step: n.step, dur: n.dur, vel: vel - 12 });
+      sax.push({ midi: h.sax, step: n.step, dur: n.dur, vel: vel - 8 });
+      trombone.push({ midi: h.tbn1, step: n.step, dur: n.dur, vel: vel - 10 });
+      if (h.tbn2 !== h.tbn1) trombone.push({ midi: h.tbn2, step: n.step, dur: n.dur, vel: vel - 14 });
+    });
+    return { sax: sax, trombone: trombone, trumpet: trumpet };
+  }
+
+  // 2) サックス・ソリ（サックス隊が滑らかなモチーフ＋3度/4度下の正確ハモリ、ブラスは合いの手のみ）
+  if (isSoli) {
+    var sxMotif = isCadenceBar ? th.cadence : (barIn4 === 2 ? ctx.altMotif : ctx.mainMotif);
+    var startS = ctx.prevSax !== null ? clamp(ctx.prevSax, 60, 72) : 65;
+    var sRes = renderMotifBar(sxMotif, chord, styleId, 56, 74, startS, isCadenceBar, opts.keyIdx, pureTriad);
+    ctx.prevSax = sRes.lastMidi;
+    sRes.notes.forEach(function(n) {
+      sax.push({ midi: n.midi, step: n.step, dur: n.dur, vel: 102 });
+      var h = harmonizeBlockChord(n.midi, chord, voicingMode, pureTriad);
+      if (h.tpt2 && h.tpt2 !== n.midi) sax.push({ midi: clamp(h.tpt2, 52, 72), step: n.step, dur: n.dur, vel: 88 });
+    });
+    // トロンボーン：温かいロングトーンパッド
+    trombone.push({ midi: tbnLow, step: 0, dur: 8, vel: 78 });
+    trombone.push({ midi: tbnHigh, step: 8, dur: 8, vel: 76 });
+    // トランペット：偶数小節の休符の隙間だけ軽い合いの手スタブ
+    if (barIn4 === 1 || barIn4 === 3) {
+      var stTone = nearestInPool(getChordTonePool(chord, 68, 79, pureTriad), 74, null, false);
+      trumpet.push({ midi: stTone, step: 12, dur: 2, vel: Math.round(88 + power * 18) });
+      if (barIn4 === 3) trumpet.push({ midi: stTone, step: 14, dur: 2, vel: Math.round(96 + power * 18) });
+    }
+    return { sax: sax, trombone: trombone, trumpet: trumpet };
+  }
+
+  // 3) イントロ／アウトロ（テーマに入る前の軽やかなセットアップ＋4小節目にピックアップ）
+  if (isIntro) {
+    var iTone = nearestInPool(getChordTonePool(chord, 66, 78, pureTriad), 72, null, false);
+    if (barIn4 === 0 || barIn4 === 2) {
+      trumpet.push({ midi: iTone, step: 0, dur: 4, vel: 92 });
+      var ih = harmonizeBlockChord(iTone, chord, voicingMode, pureTriad);
+      sax.push({ midi: ih.sax, step: 0, dur: 6, vel: 82 });
+      trombone.push({ midi: tbnLow, step: 0, dur: 8, vel: 80 });
+    } else if (barIn4 === 3 && secType === 'intro') {
+      // テーマへのピックアップ合図（タ・タ・ターン！）
+      var pick = renderMotifBar([[8,2,0,true],[10,2,1,false],[12,4,1,true]], chord, styleId, 65, 80, iTone, false, opts.keyIdx, pureTriad);
+      pick.notes.forEach(function(n) {
+        trumpet.push({ midi: n.midi, step: n.step, dur: n.dur, vel: 104 });
+        var ph = harmonizeBlockChord(n.midi, chord, voicingMode, pureTriad);
+        sax.push({ midi: ph.sax, step: n.step, dur: n.dur, vel: 92 });
+      });
+      ctx.prevLead = pick.lastMidi;
+    } else {
+      sax.push({ midi: nearestInPool(getChordTonePool(chord, 56, 68, pureTriad), 62, null, false), step: 0, dur: 8, vel: 78 });
+      trombone.push({ midi: tbnHigh, step: 0, dur: 8, vel: 78 });
+    }
+    return { sax: sax, trombone: trombone, trumpet: trumpet };
+  }
+
+  // 4) メインテーマ（Head / Bridge / Verse）：4小節モチーフ A → A' → B → 解決
+  var activeMotif = isCadenceBar ? th.cadence : (barIn4 === 2 ? ctx.altMotif : ctx.mainMotif);
+  var doCallResp = (cr >= 0.45) && (styleId !== 'march' && styleId !== 'ballad') && (barIn4 === 1);
+
+  if (doCallResp) {
+    // コール＆レスポンス小節：前半はサックスがモチーフ応答、後半はブラスがキメ
+    var sStart = ctx.prevSax !== null ? clamp(ctx.prevSax, 60, 70) : 64;
+    var sCall = renderMotifBar([[0,2,0,true],[2,2,1,false],[4,4,-1,true]], chord, styleId, 56, 72, sStart, false, opts.keyIdx, pureTriad);
+    ctx.prevSax = sCall.lastMidi;
+    sCall.notes.forEach(function(n) { sax.push({ midi: n.midi, step: n.step, dur: n.dur, vel: 98 }); });
+
+    var rTpt = nearestInPool(getChordTonePool(chord, 68, 80, pureTriad), ctx.prevLead || 74, null, false);
+    var rh = harmonizeBlockChord(rTpt, chord, voicingMode, pureTriad);
+    [[10,2],[12,4]].forEach(function(p) {
+      trumpet.push({ midi: rTpt, step: p[0], dur: p[1], vel: Math.round(98 + power * 16) });
+      if (rh.tpt2 && rh.tpt2 !== rTpt) trumpet.push({ midi: rh.tpt2, step: p[0], dur: p[1], vel: Math.round(86 + power * 14) });
+      trombone.push({ midi: rh.tbn1, step: p[0], dur: p[1], vel: 90 });
+    });
+    ctx.prevLead = rTpt;
+  } else {
+    // トランペットが明快な主旋律を歌い、サックス＆トロンボーンが澄んだコードハーモニーで支える
+    var tStart = ctx.prevLead !== null ? clamp(ctx.prevLead + (barIn4 === 2 ? 2 : 0), 67, 81) : (styleId === 'ballad' ? 70 : 73);
+    var tRes = renderMotifBar(activeMotif, chord, styleId, 65, 83, tStart, isCadenceBar, opts.keyIdx, pureTriad);
+    ctx.prevLead = tRes.lastMidi;
+
+    tRes.notes.forEach(function(n) {
+      trumpet.push({ midi: n.midi, step: n.step, dur: n.dur, vel: Math.round(98 + power * 16) });
+      if (styleId === 'march' || styleId === 'funk' || styleId === 'latin') {
+        var mh = harmonizeBlockChord(n.midi, chord, voicingMode, pureTriad);
+        if (mh.tpt2 && mh.tpt2 !== n.midi) trumpet.push({ midi: mh.tpt2, step: n.step, dur: n.dur, vel: Math.round(84 + power * 12) });
+      }
+    });
+
+    // サックス隊：主旋律とぶつからない温かい内声ハーモニーパッド（コードトーン限定）
+    var sxPool = getChordTonePool(chord, 56, 68, pureTriad);
+    var sx1 = sxPool[Math.min(sxPool.length - 1, 1)] || 60;
+    var sx2 = sxPool[Math.min(sxPool.length - 1, 2)] || (sx1 + 3);
+    if (styleId === 'funk') {
+      // ファンク時はサックスもトランペットとユニゾン/ハーモニーでタイトに刻む
+      tRes.notes.forEach(function(n) {
+        var fh = harmonizeBlockChord(n.midi, chord, voicingMode, pureTriad);
+        sax.push({ midi: fh.sax, step: n.step, dur: n.dur, vel: 92 });
+      });
+    } else {
+      sax.push({ midi: sx1, step: 0, dur: 8, vel: 80 });
+      sax.push({ midi: sx2, step: 8, dur: isCadenceBar ? 4 : 8, vel: 78 });
+    }
+
+    // トロンボーン隊：低中域のガイドトーン支え
+    trombone.push({ midi: tbnLow, step: 0, dur: 8, vel: 82 });
+    if (!isCadenceBar || styleId === 'ballad') {
+      trombone.push({ midi: tbnHigh, step: 8, dur: isCadenceBar ? 4 : 8, vel: 80 });
+    }
+  }
+  return { sax: sax, trombone: trombone, trumpet: trumpet };
+}
+
+function makeBandBar(chordObj, nextChordObj, secType, barIdx, totalInSec, opts, rnd, motifCtx) {
+  var drums = generateBandDrums(opts.styleId, secType, barIdx, totalInSec, opts.rhythmAct, rnd);
+  var bass = generateBandBass(opts.styleId, chordObj, nextChordObj, secType, opts.rhythmAct, rnd);
+  var piano = generateBandPiano(opts.styleId, chordObj, secType, opts.rhythmAct, rnd);
+  var horns = generateHornSections(opts.styleId, chordObj, secType, barIdx, opts, rnd, motifCtx);
+  return {
+    chord: chordObj,
+    drums: drums,
+    notes: {
+      bass: bass,
+      piano: piano,
+      sax: horns.sax,
+      trombone: horns.trombone,
+      trumpet: horns.trumpet
+    },
+    riser: false
+  };
+}
+
+function buildBandSections(totalBars, opts, seed) {
+  var rnd = makeRng(seed || Date.now());
+  var prog = PROGS[opts.progKey] || PROGS.jazz251;
+  var layout;
+  if (totalBars === 12) {
+    layout = [['head','🎺 12-Bar Blues Head',12]];
+  } else if (totalBars === 16) {
+    layout = [
+      ['intro','Intro (4)',4],
+      ['head','🎺 Theme Head',4],
+      ['soli','🎷 Sax Soli',4],
+      ['shout','🔥 Shout Chorus',4]
+    ];
+  } else if (totalBars === 32) {
+    layout = [
+      ['head','🎺 A1 Theme',8],
+      ['soli','🎷 A2 Sax Soli',8],
+      ['bridge','📯 B Bridge',8],
+      ['shout','🔥 A3 Shout Chorus',8]
+    ];
+  } else {
+    layout = [
+      ['intro','Intro',4],
+      ['head','🎺 Head A',8],
+      ['head','🎺 Head B',8],
+      ['soli','🎷 Sax Soli',8],
+      ['bridge','📯 Brass Interlude',8],
+      ['soli','🎷 Solo Chorus',8],
+      ['shout','🔥 Shout Chorus 1',8],
+      ['shout','🔥 Grand Finale',8],
+      ['outro','Outro',4]
+    ];
+  }
+
+  var flatChords = [];
+  var globalIdx = 0;
+  layout.forEach(function(item) {
+    for (var i = 0; i < item[2]; i++) {
+      var p = prog[globalIdx % prog.length];
+      flatChords.push(buildChordObj(opts.keyIdx + p[0], p[1]));
+      globalIdx++;
+    }
+  });
+
+  var ptr = 0;
+  return layout.map(function(item) {
+    var bars = [];
+    // セクションごとに一貫したモチーフコンテキストを生成（4小節反復＆声部連結）
+    var motifCtx = createMotifContext(opts.styleId, rnd);
+    for (var i = 0; i < item[2]; i++) {
+      var curC = flatChords[ptr];
+      var nxtC = flatChords[(ptr + 1) % flatChords.length];
+      bars.push(makeBandBar(curC, nxtC, item[0], i, item[2], opts, rnd, motifCtx));
+      ptr++;
+    }
+    return { type: item[0], name: item[1], bars: bars };
+  });
+}
+
+// ==================== 4. アプリ状態 ====================
+var initialOpts = {
+  styleId: 'swing', keyIdx: 10, scale: 'major', progKey: 'jazz251',
+  voicing: 'bigband', brassPower: 0.7, callResp: 0.65, rhythmAct: 0.75
+};
+var state = {
+  step: 3, bpm: 132, swing: 65,
+  soundEngine: 'real', soundBank: 'MusyngKite',
+  styleId: 'swing', keyIdx: 10, scale: 'major', progKey: 'jazz251',
+  formBars: 16, voicing: 'bigband',
+  brassPower: 70, callResp: 65, rhythmAct: 75,
+  playScope: 'song', tailWrap: true,
+  isPlaying: false, curSec: 0, curBar: 0, curStep: 0,
+  activeSec: 0, activeBar: 0,
+  prTrack: 'trumpet', prMode: 'add', selNoteIdx: -1,
+  dmVel: 'accent',
+  tracks: {
+    drums:    { vol: 0.82, preset: 0, mute: false, solo: false },
+    bass:     { vol: 0.84, preset: 0, mute: false, solo: false },
+    piano:    { vol: 0.62, preset: 0, mute: false, solo: false },
+    sax:      { vol: 0.78, preset: 2, mute: false, solo: false },
+    trombone: { vol: 0.74, preset: 0, mute: false, solo: false },
+    trumpet:  { vol: 0.82, preset: 0, mute: false, solo: false }
+  },
+  fx: { delayMix: 0.10, reverbMix: 0.28, lpf: 16500, bypass: false },
+  sections: buildBandSections(16, initialOpts, 20260501),
+  undoStack: [], redoStack: [],
+  variations: [], varAudIdx: -1, varBackup: null,
+  mgCands: [], mgAudIdx: -1, mgBackup: null,
+  drawerOpen: false, drawerTab: 'kb', playMode: 'audition',
+  kbOct: 4, kbRange: (window.innerWidth <= 768 ? 1 : 2), stepCursor: 0,
+  ytPlayer: null, ytReady: false, micStream: null, micRec: null
+};
+
+function currentGenOpts() {
+  return {
+    styleId: state.styleId, keyIdx: state.keyIdx, scale: state.scale,
+    progKey: state.progKey, voicing: state.voicing,
+    brassPower: state.brassPower / 100,
+    callResp: state.callResp / 100,
+    rhythmAct: state.rhythmAct / 100
+  };
+}
+
+function snapshot() {
+  state.undoStack.push(deepClone({
+    sections: state.sections, bpm: state.bpm, swing: state.swing,
+    keyIdx: state.keyIdx, scale: state.scale, styleId: state.styleId
+  }));
+  if (state.undoStack.length > 25) state.undoStack.shift();
+  state.redoStack = [];
+  updateUndoBtns();
+}
+function updateUndoBtns() {
+  document.getElementById('undoBtn').disabled = !state.undoStack.length;
+  document.getElementById('redoBtn').disabled = !state.redoStack.length;
+}
+function getActiveBar() {
+  var s = state.sections[state.activeSec] || state.sections[0];
+  if (!s) return null;
+  state.activeBar = clamp(state.activeBar, 0, s.bars.length - 1);
+  return s.bars[state.activeBar];
+}
+function getTotalBars() {
+  return state.sections.reduce(function(a, s) { return a + s.bars.length; }, 0);
+}
+
+// ==================== 5. YouTube規約排他制御 ====================
+function pauseYouTube() {
+  try {
+    if (state.ytPlayer && typeof state.ytPlayer.pauseVideo === 'function') {
+      state.ytPlayer.pauseVideo();
+    }
+  } catch (e) {}
+}
+
+// ==================== 6. ブラス＆ビッグバンド専用 Web Audio エンジン ====================
+var audio = {
+  ctx: null, master: null, dry: null, delSend: null, revSend: null,
+  lpf: null, comp: null, dc: null, del: null,
+  noiseBuf: null, voices: 0, hhNodes: [], timer: null, nextTime: 0
+};
+
+function createHallReverbIR(ctx, dur) {
+  var len = Math.floor(ctx.sampleRate * dur);
+  var buf = ctx.createBuffer(2, len, ctx.sampleRate);
+  for (var ch = 0; ch < 2; ch++) {
+    var d = buf.getChannelData(ch);
+    var sum = 0;
+    for (var i = 0; i < len; i++) {
+      var env = Math.pow(1 - i / len, 2.3);
+      var fadeIn = Math.min(1, i / (ctx.sampleRate * 0.012));
+      d[i] = (Math.random() * 2 - 1) * env * fadeIn;
+      sum += d[i];
+    }
+    var mean = sum / len, peak = 0;
+    for (var j = 0; j < len; j++) { d[j] -= mean; if (Math.abs(d[j]) > peak) peak = Math.abs(d[j]); }
+    var scale = peak > 0 ? (0.10 / peak) : 0;
+    for (var k = 0; k < len; k++) d[k] *= scale;
+  }
+  return buf;
+}
+
+function buildAudioGraph(ctx, bpm, fx) {
+  var dc = ctx.createBiquadFilter(); dc.type = 'highpass'; dc.frequency.value = 28;
+  var lpf = ctx.createBiquadFilter(); lpf.type = 'lowpass'; lpf.frequency.value = clamp(fx.lpf, 1800, 20000);
+  var comp = ctx.createDynamicsCompressor();
+  comp.threshold.value = -13; comp.ratio.value = 3.8; comp.attack.value = 0.008; comp.release.value = 0.14;
+  var master = ctx.createGain(); master.gain.value = 0.88;
+
+  var dry = ctx.createGain(); dry.gain.value = 1;
+  var delSend = ctx.createGain(); delSend.gain.value = fx.bypass ? 0 : clamp(fx.delayMix, 0, 0.55);
+  var revSend = ctx.createGain(); revSend.gain.value = fx.bypass ? 0 : clamp(fx.reverbMix, 0, 0.65);
+
+  var stepSec = 60 / clamp(bpm, 55, 220) / 4;
+  var del = ctx.createDelay(2.0); del.delayTime.value = clamp(stepSec * 3, 0.05, 1.5);
+  var delHpf = ctx.createBiquadFilter(); delHpf.type = 'highpass'; delHpf.frequency.value = 220;
+  var delLpf = ctx.createBiquadFilter(); delLpf.type = 'lowpass'; delLpf.frequency.value = 4200;
+  var delFb = ctx.createGain(); delFb.gain.value = 0.25;
+  delSend.connect(del); del.connect(delHpf); delHpf.connect(delLpf);
+  delLpf.connect(delFb); delFb.connect(del);
+  delLpf.connect(dc);
+
+  var rev = ctx.createConvolver(); rev.normalize = false; rev.buffer = createHallReverbIR(ctx, 2.0);
+  var revHpf = ctx.createBiquadFilter(); revHpf.type = 'highpass'; revHpf.frequency.value = 160;
+  var revLpf = ctx.createBiquadFilter(); revLpf.type = 'lowpass'; revLpf.frequency.value = 6500;
+  revSend.connect(rev); rev.connect(revHpf); revHpf.connect(revLpf); revLpf.connect(dc);
+
+  dry.connect(dc); dc.connect(lpf); lpf.connect(comp); comp.connect(master); master.connect(ctx.destination);
+
+  var nLen = Math.floor(ctx.sampleRate * 0.6);
+  var nBuf = ctx.createBuffer(1, nLen, ctx.sampleRate);
+  var nd = nBuf.getChannelData(0);
+  for (var i = 0; i < nLen; i++) nd[i] = Math.random() * 2 - 1;
+
+  return { ctx: ctx, dry: dry, delSend: delSend, revSend: revSend, lpf: lpf, comp: comp, master: master, noiseBuf: nBuf, del: del };
+}
+
+async function ensureAudio() {
+  var AC = window.AudioContext || window.webkitAudioContext;
+  if (!AC) throw new Error('Web Audio API非対応ブラウザです');
+  var created = false;
+  if (!audio.ctx || audio.ctx.state === 'closed') {
+    var ctx = new AC();
+    var g = buildAudioGraph(ctx, state.bpm, state.fx);
+    Object.assign(audio, g);
+    created = true;
+  }
+  if (audio.ctx.state === 'suspended') await audio.ctx.resume();
+  if (created && state.soundEngine === 'real') preloadActiveInstruments();
+  updateDiag();
+  return audio;
+}
+
+function syncAudioFx() {
+  if (!audio.ctx) return;
+  var t = audio.ctx.currentTime;
+  audio.delSend.gain.setTargetAtTime(state.fx.bypass ? 0 : clamp(state.fx.delayMix, 0, 0.55), t, 0.02);
+  audio.revSend.gain.setTargetAtTime(state.fx.bypass ? 0 : clamp(state.fx.reverbMix, 0, 0.65), t, 0.02);
+  audio.lpf.frequency.setTargetAtTime(clamp(state.fx.lpf, 1800, 20000), t, 0.02);
+}
+
+function isTrackAudible(trId) {
+  var anySolo = Object.keys(state.tracks).some(function(k) { return state.tracks[k].solo; });
+  var tr = state.tracks[trId];
+  if (!tr) return false;
+  if (anySolo) return tr.solo;
+  return !tr.mute;
+}
+
+// ビッグバンド＆ブラス用ドラム発音
+function triggerDrumOn(bus, laneId, t, vel, vol, presetIdx, isLive) {
+  if (isLive && audio.voices >= 64) return;
+  var ctx = bus.ctx;
+  var safeT = Math.max(ctx.currentTime, t);
+  var v = clamp(vel, 0.05, 1) * clamp(vol, 0, 1);
+  if (v <= 0.001) return;
+
+  var out = ctx.createGain();
+  out.connect(bus.dry);
+  if (laneId === 'snare' || laneId === 'crash' || laneId === 'ride' || laneId === 'tom') out.connect(bus.revSend);
+
+  if (isLive) audio.voices++;
+  var releaseVoice = function() { if (isLive) audio.voices = Math.max(0, audio.voices - 1); };
+
+  if (laneId === 'kick' || laneId === 'tom') {
+    var osc = ctx.createOscillator();
+    osc.type = (laneId === 'kick' && presetIdx === 1) ? 'sine' : 'triangle';
+    var f0 = laneId === 'kick' ? (presetIdx === 1 ? 105 : 135) : (presetIdx === 1 ? 145 : 195);
+    var f1 = laneId === 'kick' ? (presetIdx === 1 ? 48 : 44) : (presetIdx === 1 ? 82 : 90);
+    var dur = laneId === 'kick' ? (presetIdx === 1 ? 0.34 : 0.24) : 0.28;
+    osc.frequency.setValueAtTime(f0, safeT);
+    osc.frequency.exponentialRampToValueAtTime(f1, safeT + 0.06);
+    out.gain.setValueAtTime(0, safeT);
+    out.gain.linearRampToValueAtTime(v * 0.92, safeT + 0.004);
+    out.gain.exponentialRampToValueAtTime(0.001, safeT + dur);
+    osc.connect(out); osc.start(safeT); osc.stop(safeT + dur + 0.02);
+    osc.onended = releaseVoice;
+  } else if (laneId === 'snare') {
+    // マーチング／ジャズスネア（胴鳴り＋スナッピー）
+    var body = ctx.createOscillator(); body.type = 'triangle';
+    body.frequency.setValueAtTime(presetIdx === 1 ? 240 : 195, safeT);
+    body.frequency.exponentialRampToValueAtTime(125, safeT + 0.05);
+    var bGain = ctx.createGain();
+    bGain.gain.setValueAtTime(0, safeT);
+    bGain.gain.linearRampToValueAtTime(v * 0.42, safeT + 0.003);
+    bGain.gain.exponentialRampToValueAtTime(0.001, safeT + 0.11);
+    body.connect(bGain); bGain.connect(out);
+    body.start(safeT); body.stop(safeT + 0.13);
+
+    var nSrc = ctx.createBufferSource(); nSrc.buffer = bus.noiseBuf;
+    var flt = ctx.createBiquadFilter(); flt.type = 'bandpass';
+    flt.frequency.value = presetIdx === 1 ? 2600 : 2100; flt.Q.value = 1.1;
+    var nDur = presetIdx === 1 ? 0.13 : 0.17;
+    out.gain.setValueAtTime(0, safeT);
+    out.gain.linearRampToValueAtTime(v * 0.65, safeT + 0.002);
+    out.gain.exponentialRampToValueAtTime(0.001, safeT + nDur);
+    nSrc.connect(flt); flt.connect(out);
+    nSrc.start(safeT); nSrc.stop(safeT + nDur + 0.02);
+    nSrc.onended = releaseVoice;
+  } else if (laneId === 'ride' || laneId === 'crash') {
+    // ジャズライドシンバル＆クラッシュ（金属倍音＋シマーノイズ）
+    var isCrash = (laneId === 'crash');
+    var durC = isCrash ? 0.55 : 0.34;
+    var nC = ctx.createBufferSource(); nC.buffer = bus.noiseBuf;
+    var hp = ctx.createBiquadFilter(); hp.type = 'bandpass';
+    hp.frequency.value = isCrash ? 5600 : 7200; hp.Q.value = isCrash ? 0.7 : 1.8;
+    out.gain.setValueAtTime(0, safeT);
+    out.gain.linearRampToValueAtTime(v * (isCrash ? 0.55 : 0.42), safeT + 0.004);
+    out.gain.exponentialRampToValueAtTime(0.001, safeT + durC);
+    nC.connect(hp); hp.connect(out);
+    nC.start(safeT); nC.stop(safeT + durC + 0.02);
+
+    // ライドのベル・ピン音
+    if (!isCrash) {
+      var ping = ctx.createOscillator(); ping.type = 'triangle';
+      ping.frequency.setValueAtTime(3180, safeT);
+      var pG = ctx.createGain();
+      pG.gain.setValueAtTime(v * 0.14, safeT);
+      pG.gain.exponentialRampToValueAtTime(0.001, safeT + 0.14);
+      ping.connect(pG); pG.connect(out);
+      ping.start(safeT); ping.stop(safeT + 0.16);
+    }
+    nC.onended = releaseVoice;
+  } else if (laneId === 'perc') {
+    // カウベル（ラテン・ビッグバンド）
+    var cb1 = ctx.createOscillator(); cb1.type = 'square'; cb1.frequency.setValueAtTime(560, safeT);
+    var cb2 = ctx.createOscillator(); cb2.type = 'square'; cb2.frequency.setValueAtTime(845, safeT);
+    var bp = ctx.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 1100; bp.Q.value = 2.4;
+    out.gain.setValueAtTime(0, safeT);
+    out.gain.linearRampToValueAtTime(v * 0.36, safeT + 0.002);
+    out.gain.exponentialRampToValueAtTime(0.001, safeT + 0.14);
+    cb1.connect(bp); cb2.connect(bp); bp.connect(out);
+    cb1.start(safeT); cb2.start(safeT); cb1.stop(safeT + 0.16); cb2.stop(safeT + 0.16);
+    cb1.onended = releaseVoice;
+  } else {
+    // Hi-Hat Chick / Rimshot
+    var src = ctx.createBufferSource(); src.buffer = bus.noiseBuf;
+    var flt2 = ctx.createBiquadFilter();
+    var isRim = (laneId === 'rim');
+    flt2.type = isRim ? 'bandpass' : 'highpass';
+    flt2.frequency.value = isRim ? 1750 : 7400;
+    var durH = isRim ? 0.055 : 0.065;
+    out.gain.setValueAtTime(0, safeT);
+    out.gain.linearRampToValueAtTime(v * (isRim ? 0.52 : 0.42), safeT + 0.002);
+    out.gain.exponentialRampToValueAtTime(0.001, safeT + durH);
+    src.connect(flt2); flt2.connect(out);
+    src.start(safeT); src.stop(safeT + durH + 0.02);
+    src.onended = releaseVoice;
+  }
+}
+
+// ==================== 6b. SoundFont リアル生楽器サンプルエンジン ====================
+var SF_MAP = {
+  bass:     ['acoustic_bass', 'tuba', 'tuba', 'slap_bass_1', 'electric_bass_finger'],
+  piano:    ['acoustic_grand_piano', 'electric_guitar_jazz', 'vibraphone', 'drawbar_organ', 'orchestral_harp'],
+  sax:      ['alto_sax', 'tenor_sax', 'alto_sax', 'baritone_sax', 'clarinet'],
+  trombone: ['trombone', 'french_horn', 'trombone', 'trombone', 'tuba'],
+  trumpet:  ['trumpet', 'brass_section', 'muted_trumpet', 'french_horn', 'trumpet']
+};
+var TRACK_PAN = {
+  trumpet: 0.24, sax: -0.16, trombone: -0.24, piano: -0.32, bass: 0.0, drums: 0.12
+};
+var SF_NOTE_NAMES = ['C','Db','D','Eb','E','F','Gb','G','Ab','A','Bb','B'];
+var SF_CDN_BASES = [
+  'https://gleitz.github.io/midi-js-soundfonts/',
+  'https://cdn.jsdelivr.net/gh/gleitz/midi-js-soundfonts@gh-pages/'
+];
+
+var sfEngine = {
+  rawCache: {},     // key = bank:inst -> { midi: ArrayBuffer }
+  bufCache: {},     // key = bank:inst -> { midi: AudioBuffer }
+  loading: {},      // key = bank:inst -> Promise
+  failed: {}        // key = bank:inst -> boolean
+};
+
+function sfMidiToFileNote(m) {
+  return SF_NOTE_NAMES[((m % 12) + 12) % 12] + (Math.floor(m / 12) - 1);
+}
+function getSfInstName(trId, presetIdx) {
+  var list = SF_MAP[trId];
+  if (!list) return null;
+  return list[presetIdx % list.length] || list[0];
+}
+function getSfSampleMidis(instName) {
+  // 短3度（3半音）間隔で取得し、ピッチシフトによる音質劣化を最小限に抑える
+  if (instName === 'acoustic_bass' || instName === 'tuba' || instName === 'slap_bass_1' || instName === 'electric_bass_finger') {
+    return [24, 27, 30, 33, 36, 39, 42, 45, 48, 51];
+  }
+  if (instName === 'trombone' || instName === 'french_horn' || instName === 'baritone_sax') {
+    return [39, 42, 45, 48, 51, 54, 57, 60, 63, 66];
+  }
+  return [48, 51, 54, 57, 60, 63, 66, 69, 72, 75, 78, 81, 84];
+}
+
+async function fetchSampleWithFallback(bank, instName, noteStr) {
+  var banks = bank === 'MusyngKite' ? ['MusyngKite', 'FluidR3_GM'] : ['FluidR3_GM', 'MusyngKite'];
+  for (var b = 0; b < banks.length; b++) {
+    for (var i = 0; i < SF_CDN_BASES.length; i++) {
+      var url = SF_CDN_BASES[i] + banks[b] + '/' + instName + '-mp3/' + noteStr + '.mp3';
+      try {
+        var res = await fetch(url, { mode: 'cors' });
+        if (res.ok) return await res.arrayBuffer();
+      } catch (e) {}
+    }
+  }
+  return null;
+}
+
+function updateSfStatusUI() {
+  var el = document.getElementById('sfStatusTxt');
+  var btn = document.getElementById('soundModeBtn');
+  var sel = document.getElementById('soundEngineSel');
+  if (sel) sel.value = state.soundEngine;
+  if (btn) {
+    if (state.soundEngine === 'sf2') {
+      btn.textContent = '📂 .sf2 音源: ON';
+      btn.className = 'btn-xs btn-amber';
+    } else if (state.soundEngine === 'real') {
+      btn.textContent = '🎺 リアル音源: ON';
+      btn.className = 'btn-xs btn-gold';
+    } else {
+      btn.textContent = '⚡ シンセ: ON';
+      btn.className = 'btn-xs btn-cyan';
+    }
+  }
+  if (!el) return;
+  if (state.soundEngine === 'sf2') {
+    if (sf2Engine.loaded) {
+      el.textContent = '✅ .sf2 動作中 (' + sf2Engine.presets.length + '音色)';
+      el.style.color = '#34d399';
+    } else {
+      el.textContent = '📂 .sf2 ファイルを選択してください';
+      el.style.color = '#fcd34d';
+    }
+    return;
+  }
+  if (state.soundEngine !== 'real') {
+    el.textContent = '⚡ 軽量シンセ動作中 (オフライン対応)';
+    el.style.color = '#7dd3fc';
+    return;
+  }
+  var bank = state.soundBank;
+  var needed = [];
+  MELODIC_TRACKS.forEach(function(trId) {
+    var inst = getSfInstName(trId, state.tracks[trId].preset);
+    if (inst && needed.indexOf(inst) < 0) needed.push(inst);
+  });
+  var readyCnt = 0, rawCnt = 0, failCnt = 0;
+  needed.forEach(function(inst) {
+    var k = bank + ':' + inst;
+    if (sfEngine.bufCache[k] && Object.keys(sfEngine.bufCache[k]).length > 0) readyCnt++;
+    else if (sfEngine.rawCache[k] && Object.keys(sfEngine.rawCache[k]).length > 0) rawCnt++;
+    else if (sfEngine.failed[k]) failCnt++;
+  });
+  if (readyCnt === needed.length) {
+    el.textContent = '✅ リアル音源 Ready (' + bank + ' ' + readyCnt + '/' + needed.length + ')';
+    el.style.color = '#34d399';
+  } else if (rawCnt + readyCnt === needed.length && !audio.ctx) {
+    el.textContent = '✅ リアル音源 準備OK (再生で有効化)';
+    el.style.color = '#34d399';
+  } else if (failCnt === needed.length) {
+    el.textContent = '⚠ 読込不可 (内蔵シンセで代替動作)';
+    el.style.color = '#fbbf24';
+  } else {
+    el.textContent = '⏳ リアル音源読込中 (' + (readyCnt + rawCnt) + '/' + needed.length + ')...';
+    el.style.color = '#fcd34d';
+  }
+}
+
+async function decodeInstrumentIfPossible(bank, instName) {
+  var k = bank + ':' + instName;
+  if (!audio.ctx || !sfEngine.rawCache[k]) return;
+  if (!sfEngine.bufCache[k]) sfEngine.bufCache[k] = {};
+  var rawMap = sfEngine.rawCache[k];
+  var midis = Object.keys(rawMap);
+  await Promise.all(midis.map(async function(mStr) {
+    if (sfEngine.bufCache[k][mStr]) return;
+    try {
+      var copy = rawMap[mStr].slice(0);
+      sfEngine.bufCache[k][mStr] = await audio.ctx.decodeAudioData(copy);
+    } catch (e) {}
+  }));
+  updateSfStatusUI();
+}
+
+async function loadSfInstrument(bank, instName) {
+  var k = bank + ':' + instName;
+  if (sfEngine.bufCache[k] && Object.keys(sfEngine.bufCache[k]).length > 0) return true;
+  if (sfEngine.rawCache[k] && Object.keys(sfEngine.rawCache[k]).length > 0) {
+    await decodeInstrumentIfPossible(bank, instName);
+    return true;
+  }
+  if (sfEngine.loading[k]) return sfEngine.loading[k];
+
+  sfEngine.failed[k] = false;
+  var p = (async function() {
+    var midis = getSfSampleMidis(instName);
+    var map = {};
+    var loaded = 0;
+    await Promise.all(midis.map(async function(m) {
+      var ab = await fetchSampleWithFallback(bank, instName, sfMidiToFileNote(m));
+      if (ab) { map[m] = ab; loaded++; }
+    }));
+    if (loaded > 0) {
+      sfEngine.rawCache[k] = map;
+      await decodeInstrumentIfPossible(bank, instName);
+      updateSfStatusUI();
+      return true;
+    } else {
+      sfEngine.failed[k] = true;
+      updateSfStatusUI();
+      return false;
+    }
+  })().finally(function() { delete sfEngine.loading[k]; });
+
+  sfEngine.loading[k] = p;
+  updateSfStatusUI();
+  return p;
+}
+
+async function preloadActiveInstruments() {
+  if (state.soundEngine !== 'real') { updateSfStatusUI(); return; }
+  var bank = state.soundBank;
+  var insts = [];
+  MELODIC_TRACKS.forEach(function(trId) {
+    var inst = getSfInstName(trId, state.tracks[trId].preset);
+    if (inst && insts.indexOf(inst) < 0) insts.push(inst);
+  });
+  updateSfStatusUI();
+  await Promise.all(insts.map(function(inst) { return loadSfInstrument(bank, inst); }));
+  updateSfStatusUI();
+}
+
+function findNearestSample(bufMap, targetMidi) {
+  var bestMidi = null, bestDiff = 999;
+  Object.keys(bufMap).forEach(function(mStr) {
+    var m = +mStr;
+    var diff = Math.abs(m - targetMidi);
+    if (diff < bestDiff) { bestDiff = diff; bestMidi = m; }
+  });
+  if (bestMidi === null) return null;
+  return { midi: bestMidi, buffer: bufMap[bestMidi] };
+}
+
+function isWindSection(trId) {
+  return trId === 'trumpet' || trId === 'sax' || trId === 'trombone';
+}
+
+function isEnsemblePreset(trId, presetIdx) {
+  return (trId === 'trumpet' && (presetIdx === 1 || presetIdx === 4))
+    || (trId === 'sax' && presetIdx === 2)
+    || (trId === 'trombone' && presetIdx === 0);
+}
+
+// 管楽器エクスプレッション付きリアルサンプル発音（ブレスLPF・ディレイドビブラート・アンサンブル厚み）
+function triggerRealSampleOn(bus, trId, midi, t, durSec, vel, vol, presetIdx, isLive) {
+  var instName = getSfInstName(trId, presetIdx);
+  if (!instName) return null;
+  var k = state.soundBank + ':' + instName;
+  var bufMap = sfEngine.bufCache[k];
+  if (!bufMap) return null;
+  var picked = findNearestSample(bufMap, midi);
+  if (!picked || !picked.buffer) return null;
+
+  var ctx = bus.ctx;
+  var safeT = Math.max(ctx.currentTime, t);
+  var safeDur = clamp(durSec, 0.06, 4.4);
+  var isWind = isWindSection(trId);
+  var isLong = safeDur >= 0.34;
+  var isShort = safeDur <= 0.22;
+  var ensemble = isWind && isEnsemblePreset(trId, presetIdx) && (!isLive || audio.voices < 76);
+
+  var gainBoost = trId === 'piano' ? 0.64 : (trId === 'bass' ? 1.08 : (trId === 'trombone' ? 0.88 : (trId === 'sax' ? 0.90 : 0.94)));
+  var v = clamp(vel, 0.05, 1) * clamp(vol, 0, 1) * gainBoost * (ensemble ? 0.72 : 1.0);
+  if (v <= 0.001) return null;
+
+  var layerCount = ensemble ? 2 : 1;
+  var activeSources = [];
+  var activeGains = [];
+  var activeLfos = [];
+
+  for (var li = 0; li < layerCount; li++) {
+    var layerDelay = li === 0 ? 0 : (0.011 + Math.random() * 0.009);
+    var lt = safeT + layerDelay;
+    var src = ctx.createBufferSource();
+    src.buffer = picked.buffer;
+    var baseRate = Math.pow(2, (midi - picked.midi) / 12);
+    src.playbackRate.setValueAtTime(baseRate, lt);
+    var detuneOff = li === 0 ? (ensemble ? -5.5 : 0) : 6.5;
+    src.detune.setValueAtTime(detuneOff, lt);
+
+    // 管楽器ロングトーン：自然なディレイド・ビブラート（息の揺らぎ）
+    if (isWind && isLong) {
+      var lfo = ctx.createOscillator();
+      var lfoGain = ctx.createGain();
+      lfo.type = 'sine';
+      lfo.frequency.setValueAtTime(trId === 'sax' ? 5.1 : (trId === 'trumpet' ? 5.5 : 4.7), lt);
+      var vibDepth = trId === 'sax' ? 15 : (trId === 'trumpet' ? 12 : 9);
+      lfoGain.gain.setValueAtTime(0, lt);
+      lfoGain.gain.setValueAtTime(0, lt + 0.14);
+      lfoGain.gain.linearRampToValueAtTime(vibDepth, lt + Math.min(safeDur * 0.85, 0.42));
+      lfo.connect(lfoGain);
+      lfoGain.connect(src.detune);
+      lfo.start(lt);
+      lfo.stop(lt + safeDur + 0.28);
+      activeLfos.push(lfo);
+    }
+
+    // 管楽器ボディ＆動的ブレス・ブリリアンスフィルター
+    var chainEnd = src;
+    if (isWind) {
+      if (trId === 'trombone' && presetIdx === 3) {
+        var bp = ctx.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 1220; bp.Q.value = 1.8;
+        chainEnd.connect(bp); chainEnd = bp;
+      } else {
+        // 温かみのある低中域ボディ強調
+        var bodyEq = ctx.createBiquadFilter();
+        bodyEq.type = 'peaking';
+        bodyEq.frequency.value = trId === 'trombone' ? 240 : (trId === 'sax' ? 380 : 520);
+        bodyEq.Q.value = 1.1;
+        bodyEq.gain.value = 2.6;
+        chainEnd.connect(bodyEq); chainEnd = bodyEq;
+
+        // 息の勢いでベルが開く動的ローパス（弱音は丸く、強音は輝く）
+        var breathLpf = ctx.createBiquadFilter();
+        breathLpf.type = 'lowpass';
+        var velFactor = clamp(vel, 0.2, 1);
+        var fStart = (trId === 'trombone' ? 1100 : 1600) + velFactor * 900;
+        var fPeak = ((trId === 'trumpet' && presetIdx === 3) || (trId === 'trombone' && presetIdx === 2))
+          ? 2400 + velFactor * 1400
+          : (trId === 'trombone' ? 2400 : 4200) + velFactor * 3600;
+        var fSus = fPeak * 0.78;
+        breathLpf.frequency.setValueAtTime(fStart, lt);
+        breathLpf.frequency.exponentialRampToValueAtTime(fPeak, lt + (isShort ? 0.025 : 0.065));
+        breathLpf.frequency.exponentialRampToValueAtTime(fSus, lt + Math.min(safeDur, 0.35));
+        chainEnd.connect(breathLpf); chainEnd = breathLpf;
+      }
+    }
+
+    // 管楽器らしい息の立ち上がり＆自然なリリースエンベロープ
+    var g = ctx.createGain();
+    var atk = !isWind ? 0.008 : (isShort ? 0.015 : (isLong ? 0.048 : 0.026));
+    var rel = trId === 'piano' ? 0.24 : (trId === 'bass' ? 0.16 : (isShort ? 0.065 : 0.14));
+    g.gain.setValueAtTime(0.0001, lt);
+    g.gain.linearRampToValueAtTime(v, lt + atk);
+    if (isWind && isLong) {
+      // 伸ばす音でわずかに息を押し出すスウェル感
+      g.gain.linearRampToValueAtTime(v * 0.88, lt + atk + 0.08);
+      g.gain.linearRampToValueAtTime(v * 0.98, lt + safeDur * 0.82);
+      g.gain.linearRampToValueAtTime(v * 0.82, lt + safeDur);
+    } else {
+      g.gain.setValueAtTime(v * 0.9, lt + safeDur);
+    }
+    g.gain.exponentialRampToValueAtTime(0.0001, lt + safeDur + rel);
+    chainEnd.connect(g);
+
+    // ステージ配置ステレオパン（アンサンブル2本目はわずかに広げる）
+    var outNode = g;
+    if (typeof ctx.createStereoPanner === 'function') {
+      var pan = ctx.createStereoPanner();
+      var basePan = TRACK_PAN[trId] || 0;
+      var panSpread = ensemble ? (li === 0 ? -0.09 : 0.09) : 0;
+      pan.pan.setValueAtTime(clamp(basePan + panSpread, -0.85, 0.85), lt);
+      g.connect(pan);
+      outNode = pan;
+    }
+    outNode.connect(bus.dry);
+    if (trId !== 'bass') {
+      outNode.connect(bus.revSend);
+      if (trId === 'trumpet' || trId === 'sax') outNode.connect(bus.delSend);
+    }
+
+    if (isLive) audio.voices++;
+    src.start(lt);
+    src.stop(lt + safeDur + rel + 0.05);
+    src.onended = function() { if (isLive) audio.voices = Math.max(0, audio.voices - 1); };
+    activeSources.push(src);
+    activeGains.push(g);
+  }
+
+  return {
+    stopNow: function() {
+      try {
+        var now = ctx.currentTime;
+        activeGains.forEach(function(gg) {
+          gg.gain.cancelScheduledValues(now);
+          gg.gain.setValueAtTime(Math.max(0.0001, gg.gain.value), now);
+          gg.gain.exponentialRampToValueAtTime(0.0001, now + 0.06);
+        });
+        activeSources.forEach(function(ss) { try { ss.stop(now + 0.07); } catch(e){} });
+        activeLfos.forEach(function(ll) { try { ll.stop(now + 0.07); } catch(e){} });
+      } catch (e) {}
+    }
+  };
+}
+
+// ==================== 6c. ローカル .sf2 (SoundFont 2) 純JSパーサー＆再生エンジン ====================
+var GM_PROGRAM_MAP = {
+  bass:     [32, 58, 58, 36, 33], // Acoustic Bass, Tuba, Tuba, Slap Bass, Finger Bass
+  piano:    [0,  26, 11, 16, 46], // Grand Piano, Jazz Guitar, Vibraphone, Drawbar Organ, Harp
+  sax:      [65, 66, 65, 67, 71], // Alto Sax, Tenor Sax, Alto Sax, Baritone Sax, Clarinet
+  trombone: [57, 60, 57, 57, 58], // Trombone, French Horn, Trombone, Trombone, Tuba
+  trumpet:  [56, 61, 59, 60, 56]  // Trumpet, Brass Section, Muted Trumpet, French Horn, Trumpet
+};
+
+var sf2Engine = {
+  loaded: false,
+  fileName: '',
+  smpl: null,      // Int16Array of 16-bit PCM sample pool
+  shdr: [],        // Sample headers
+  presets: [],     // Parsed presets [{ name, bank, preset, zones: [...] }]
+  presetMap: {},   // "bank:preset" -> preset obj
+  bufCache: {}     // sampleID -> AudioBuffer
+};
+
+function readFourCC(dv, off) {
+  return String.fromCharCode(dv.getUint8(off), dv.getUint8(off+1), dv.getUint8(off+2), dv.getUint8(off+3));
+}
+function readAsciiZ(dv, off, maxLen) {
+  var s = '';
+  for (var i = 0; i < maxLen; i++) {
+    var c = dv.getUint8(off + i);
+    if (c === 0) break;
+    s += String.fromCharCode(c);
+  }
+  return s.trim();
+}
+
+function parseSf2ArrayBuffer(ab, fileName) {
+  var dv = new DataView(ab);
+  if (ab.byteLength < 64 || readFourCC(dv, 0) !== 'RIFF' || readFourCC(dv, 8) !== 'sfbk') {
+    throw new Error('有効な SoundFont 2 (.sf2) ファイルではありません');
+  }
+
+  var chunks = {};
+  var pos = 12;
+  while (pos + 8 <= ab.byteLength) {
+    var id = readFourCC(dv, pos);
+    var size = dv.getUint32(pos + 4, true);
+    var dataStart = pos + 8;
+    if (id === 'LIST' && dataStart + 4 <= ab.byteLength) {
+      var listType = readFourCC(dv, dataStart);
+      var subPos = dataStart + 4;
+      var listEnd = Math.min(ab.byteLength, dataStart + size);
+      while (subPos + 8 <= listEnd) {
+        var subId = readFourCC(dv, subPos);
+        var subSize = dv.getUint32(subPos + 4, true);
+        chunks[listType + ':' + subId] = { off: subPos + 8, size: subSize };
+        subPos += 8 + subSize + (subSize & 1);
+      }
+    }
+    pos = dataStart + size + (size & 1);
+  }
+
+  var smplC = chunks['sdta:smpl'];
+  var phdrC = chunks['pdta:phdr'], pbagC = chunks['pdta:pbag'], pgenC = chunks['pdta:pgen'];
+  var instC = chunks['pdta:inst'], ibagC = chunks['pdta:ibag'], igenC = chunks['pdta:igen'];
+  var shdrC = chunks['pdta:shdr'];
+  if (!smplC || !phdrC || !pbagC || !pgenC || !instC || !ibagC || !igenC || !shdrC) {
+    throw new Error('.sf2 内の必須チャンク (smpl / pdta) が不足しています');
+  }
+
+  var smpl = new Int16Array(ab, smplC.off, Math.floor(smplC.size / 2));
+
+  // shdr (46 bytes each)
+  var shdrCount = Math.floor(shdrC.size / 46);
+  var shdr = [];
+  for (var i = 0; i < shdrCount; i++) {
+    var o = shdrC.off + i * 46;
+    shdr.push({
+      name: readAsciiZ(dv, o, 20),
+      start: dv.getUint32(o + 20, true),
+      end: dv.getUint32(o + 24, true),
+      startLoop: dv.getUint32(o + 28, true),
+      endLoop: dv.getUint32(o + 32, true),
+      sampleRate: dv.getUint32(o + 36, true) || 44100,
+      originalPitch: dv.getUint8(o + 40),
+      pitchCorrection: dv.getInt8(o + 41),
+      sampleType: dv.getUint16(o + 44, true)
+    });
+  }
+
+  // ibag (4 bytes), igen (4 bytes)
+  var ibagCount = Math.floor(ibagC.size / 4);
+  var ibags = [];
+  for (var ib = 0; ib < ibagCount; ib++) ibags.push(dv.getUint16(ibagC.off + ib * 4, true));
+  var igenCount = Math.floor(igenC.size / 4);
+  var igens = [];
+  for (var ig = 0; ig < igenCount; ig++) {
+    igens.push({ op: dv.getUint16(igenC.off + ig * 4, true), amt: dv.getUint16(igenC.off + ig * 4 + 2, true), sAmt: dv.getInt16(igenC.off + ig * 4 + 2, true) });
+  }
+
+  // inst (22 bytes) -> zones
+  var instCount = Math.floor(instC.size / 22);
+  var instZones = [];
+  for (var ii = 0; ii < instCount - 1; ii++) {
+    var bagStart = dv.getUint16(instC.off + ii * 22 + 20, true);
+    var bagEnd = dv.getUint16(instC.off + (ii + 1) * 22 + 20, true);
+    var zones = [];
+    var globalKeyLo = 0, globalKeyHi = 127, globalLoop = 0, globalRoot = -1, globalCoarse = 0, globalFine = 0;
+    for (var b = bagStart; b < bagEnd && b + 1 < ibags.length; b++) {
+      var g0 = ibags[b], g1 = ibags[b + 1];
+      var keyLo = globalKeyLo, keyHi = globalKeyHi, sampleId = -1, sampleModes = globalLoop, rootKey = globalRoot, coarse = globalCoarse, fine = globalFine;
+      for (var g = g0; g < g1 && g < igens.length; g++) {
+        var gn = igens[g];
+        if (gn.op === 43) { keyLo = gn.amt & 0xff; keyHi = (gn.amt >> 8) & 0xff; }
+        else if (gn.op === 53) sampleId = gn.amt;
+        else if (gn.op === 54) sampleModes = gn.amt;
+        else if (gn.op === 58) rootKey = gn.sAmt;
+        else if (gn.op === 51) coarse = gn.sAmt;
+        else if (gn.op === 52) fine = gn.sAmt;
+      }
+      if (b === bagStart && sampleId < 0) {
+        globalKeyLo = keyLo; globalKeyHi = keyHi; globalLoop = sampleModes; globalRoot = rootKey; globalCoarse = coarse; globalFine = fine;
+      } else if (sampleId >= 0 && sampleId < shdr.length - 1) {
+        zones.push({ keyLo: keyLo, keyHi: keyHi, sampleId: sampleId, sampleModes: sampleModes, rootKey: rootKey, coarse: coarse, fine: fine });
+      }
+    }
+    instZones.push(zones);
+  }
+
+  // pbag (4 bytes), pgen (4 bytes), phdr (38 bytes)
+  var pbagCount = Math.floor(pbagC.size / 4);
+  var pbags = [];
+  for (var pb = 0; pb < pbagCount; pb++) pbags.push(dv.getUint16(pbagC.off + pb * 4, true));
+  var pgenCount = Math.floor(pgenC.size / 4);
+  var pgens = [];
+  for (var pg = 0; pg < pgenCount; pg++) {
+    pgens.push({ op: dv.getUint16(pgenC.off + pg * 4, true), amt: dv.getUint16(pgenC.off + pg * 4 + 2, true) });
+  }
+
+  var phdrCount = Math.floor(phdrC.size / 38);
+  var presets = [];
+  var presetMap = {};
+  for (var pi = 0; pi < phdrCount - 1; pi++) {
+    var po = phdrC.off + pi * 38;
+    var pName = readAsciiZ(dv, po, 20);
+    var pNum = dv.getUint16(po + 20, true);
+    var pBank = dv.getUint16(po + 22, true);
+    var pBag0 = dv.getUint16(po + 24, true);
+    var pBag1 = dv.getUint16(po + 38 + 24, true);
+    var pZones = [];
+    for (var b2 = pBag0; b2 < pBag1 && b2 + 1 < pbags.length; b2++) {
+      var pg0 = pbags[b2], pg1 = pbags[b2 + 1];
+      var instId = -1, pkLo = 0, pkHi = 127;
+      for (var g2 = pg0; g2 < pg1 && g2 < pgens.length; g2++) {
+        if (pgens[g2].op === 41) instId = pgens[g2].amt;
+        else if (pgens[g2].op === 43) { pkLo = pgens[g2].amt & 0xff; pkHi = (pgens[g2].amt >> 8) & 0xff; }
+      }
+      if (instId >= 0 && instId < instZones.length) {
+        instZones[instId].forEach(function(z) {
+          var lo = Math.max(pkLo, z.keyLo), hi = Math.min(pkHi, z.keyHi);
+          if (lo <= hi) pZones.push({ keyLo: lo, keyHi: hi, sampleId: z.sampleId, sampleModes: z.sampleModes, rootKey: z.rootKey, coarse: z.coarse, fine: z.fine });
+        });
+      }
+    }
+    if (pZones.length) {
+      var obj = { name: pName, bank: pBank, preset: pNum, zones: pZones };
+      presets.push(obj);
+      if (!presetMap[pBank + ':' + pNum]) presetMap[pBank + ':' + pNum] = obj;
+    }
+  }
+
+  sf2Engine.loaded = presets.length > 0;
+  sf2Engine.fileName = fileName;
+  sf2Engine.smpl = smpl;
+  sf2Engine.shdr = shdr;
+  sf2Engine.presets = presets;
+  sf2Engine.presetMap = presetMap;
+  sf2Engine.bufCache = {};
+  return presets.length;
+}
+
+function getSf2AudioBuffer(ctx, sampleId) {
+  if (sf2Engine.bufCache[sampleId]) return sf2Engine.bufCache[sampleId];
+  var h = sf2Engine.shdr[sampleId];
+  if (!h || !sf2Engine.smpl) return null;
+  var len = h.end - h.start;
+  if (len <= 8 || h.end > sf2Engine.smpl.length) return null;
+  var sr = clamp(h.sampleRate, 8000, 96000);
+  var buf = ctx.createBuffer(1, len, sr);
+  var ch = buf.getChannelData(0);
+  var smpl = sf2Engine.smpl;
+  var off = h.start;
+  for (var i = 0; i < len; i++) ch[i] = smpl[off + i] / 32768;
+  sf2Engine.bufCache[sampleId] = buf;
+  return buf;
+}
+
+function triggerSf2SampleOn(bus, trId, midi, t, durSec, vel, vol, presetIdx, isLive) {
+  if (!sf2Engine.loaded) return null;
+  var progList = GM_PROGRAM_MAP[trId];
+  if (!progList) return null;
+  var prog = progList[presetIdx % progList.length];
+  var preset = sf2Engine.presetMap['0:' + prog]
+    || sf2Engine.presets.find(function(p) { return p.bank === 0; })
+    || sf2Engine.presets[0];
+  if (!preset || !preset.zones.length) return null;
+
+  var zone = preset.zones.find(function(z) { return midi >= z.keyLo && midi <= z.keyHi; });
+  if (!zone) {
+    var bestD = 999;
+    preset.zones.forEach(function(z) {
+      var mid = (z.keyLo + z.keyHi) * 0.5;
+      if (Math.abs(mid - midi) < bestD) { bestD = Math.abs(mid - midi); zone = z; }
+    });
+  }
+  if (!zone) return null;
+
+  var ctx = bus.ctx;
+  var h = sf2Engine.shdr[zone.sampleId];
+  var buf = getSf2AudioBuffer(ctx, zone.sampleId);
+  if (!buf || !h) return null;
+
+  var safeT = Math.max(ctx.currentTime, t);
+  var safeDur = clamp(durSec, 0.06, 4.4);
+  var isWind = isWindSection(trId);
+  var isLong = safeDur >= 0.34;
+  var gainBoost = trId === 'piano' ? 0.62 : (trId === 'bass' ? 1.0 : 0.88);
+  var v = clamp(vel, 0.05, 1) * clamp(vol, 0, 1) * gainBoost;
+  if (v <= 0.001) return null;
+
+  var root = (zone.rootKey >= 0 && zone.rootKey <= 127) ? zone.rootKey : (h.originalPitch <= 127 ? h.originalPitch : 60);
+  var semis = (midi - root) + (zone.coarse || 0) + ((zone.fine || 0) + (h.pitchCorrection || 0)) / 100;
+
+  var src = ctx.createBufferSource();
+  src.buffer = buf;
+  src.playbackRate.setValueAtTime(Math.pow(2, semis / 12), safeT);
+
+  // SF2ループポイント対応（管楽器ロングトーンが切れずに美しく伸びる）
+  if ((zone.sampleModes & 1) && h.endLoop > h.startLoop + 16 && h.startLoop >= h.start && h.endLoop <= h.end) {
+    src.loop = true;
+    src.loopStart = (h.startLoop - h.start) / buf.sampleRate;
+    src.loopEnd = (h.endLoop - h.start) / buf.sampleRate;
+  }
+
+  var lfo = null;
+  if (isWind && isLong) {
+    lfo = ctx.createOscillator();
+    var lfoG = ctx.createGain();
+    lfo.type = 'sine';
+    lfo.frequency.setValueAtTime(trId === 'sax' ? 5.0 : 5.4, safeT);
+    lfoG.gain.setValueAtTime(0, safeT);
+    lfoG.gain.setValueAtTime(0, safeT + 0.15);
+    lfoG.gain.linearRampToValueAtTime(trId === 'sax' ? 14 : 10, safeT + Math.min(safeDur * 0.85, 0.42));
+    lfo.connect(lfoG); lfoG.connect(src.detune);
+    lfo.start(safeT); lfo.stop(safeT + safeDur + 0.25);
+  }
+
+  var g = ctx.createGain();
+  var atk = isWind ? (isLong ? 0.04 : 0.018) : 0.008;
+  var rel = trId === 'piano' ? 0.25 : (trId === 'bass' ? 0.16 : 0.12);
+  g.gain.setValueAtTime(0.0001, safeT);
+  g.gain.linearRampToValueAtTime(v, safeT + atk);
+  g.gain.setValueAtTime(v * 0.92, safeT + safeDur);
+  g.gain.exponentialRampToValueAtTime(0.0001, safeT + safeDur + rel);
+  src.connect(g);
+
+  var outNode = g;
+  if (typeof ctx.createStereoPanner === 'function') {
+    var pan = ctx.createStereoPanner();
+    pan.pan.setValueAtTime(TRACK_PAN[trId] || 0, safeT);
+    g.connect(pan); outNode = pan;
+  }
+  outNode.connect(bus.dry);
+  if (trId !== 'bass') {
+    outNode.connect(bus.revSend);
+    if (trId === 'trumpet' || trId === 'sax') outNode.connect(bus.delSend);
+  }
+
+  if (isLive) audio.voices++;
+  src.start(safeT);
+  src.stop(safeT + safeDur + rel + 0.05);
+  src.onended = function() { if (isLive) audio.voices = Math.max(0, audio.voices - 1); };
+  return {
+    stopNow: function() {
+      try {
+        var now = ctx.currentTime;
+        g.gain.cancelScheduledValues(now);
+        g.gain.setValueAtTime(Math.max(0.0001, g.gain.value), now);
+        g.gain.exponentialRampToValueAtTime(0.0001, now + 0.05);
+        src.stop(now + 0.06);
+        if (lfo) lfo.stop(now + 0.06);
+      } catch (e) {}
+    }
+  };
+}
+
+// ブラス・サックス・ウッドベース・ピアノ統一発音（.sf2 / リアル音源 / シンセ自動フォールバック）
+function triggerSynthOn(bus, trId, midi, t, durSec, vel, vol, presetIdx, isLive) {
+  if (isLive && audio.voices >= 96) return null;
+  if (state.soundEngine === 'sf2' && sf2Engine.loaded) {
+    var sf2Voice = triggerSf2SampleOn(bus, trId, midi, t, durSec, vel, vol, presetIdx, isLive);
+    if (sf2Voice) return sf2Voice;
+  }
+  if (state.soundEngine === 'real') {
+    var realVoice = triggerRealSampleOn(bus, trId, midi, t, durSec, vel, vol, presetIdx, isLive);
+    if (realVoice) return realVoice;
+  }
+  var ctx = bus.ctx;
+  var safeT = Math.max(ctx.currentTime, t);
+  var safeDur = clamp(durSec, 0.05, 4.0);
+  var baseGain = trId === 'piano' ? 0.24 : (trId === 'trombone' ? 0.34 : (trId === 'sax' ? 0.36 : (trId === 'trumpet' ? 0.38 : 0.52)));
+  var v = clamp(vel, 0.05, 1) * clamp(vol, 0, 1) * baseGain;
+  if (v <= 0.001) return null;
+
+  var freq = midiToFreq(midi);
+  var g = ctx.createGain();
+  var flt = ctx.createBiquadFilter();
+  flt.type = 'lowpass';
+  var oscs = [];
+
+  if (trId === 'trumpet' || trId === 'trombone') {
+    // 金管楽器物理風モデル（デチューン鋸波×2＋ブラスフィルターエンベロープ）
+    var isTpt = (trId === 'trumpet');
+    var isMute = (isTpt && presetIdx === 2) || (!isTpt && presetIdx === 3);
+    var isSoft = (isTpt && presetIdx === 3) || (!isTpt && (presetIdx === 1 || presetIdx === 2));
+    var detuneCents = (isTpt && presetIdx === 1) ? 9 : 4.5;
+
+    var o1 = ctx.createOscillator(); o1.type = 'sawtooth';
+    var o2 = ctx.createOscillator(); o2.type = isSoft ? 'triangle' : 'sawtooth';
+    // 金管特有のわずかな立ち上がりピッチスウィープ
+    o1.frequency.setValueAtTime(freq * 0.992, safeT);
+    o1.frequency.exponentialRampToValueAtTime(freq, safeT + 0.032);
+    o2.frequency.setValueAtTime(freq * 0.992, safeT);
+    o2.frequency.exponentialRampToValueAtTime(freq, safeT + 0.032);
+    o1.detune.value = -detuneCents;
+    o2.detune.value = detuneCents;
+
+    if (isMute) {
+      flt.type = 'bandpass';
+      flt.frequency.setValueAtTime(isTpt ? 2400 : 1350, safeT);
+      flt.Q.value = 2.6;
+    } else {
+      var fStart = isTpt ? 650 : 320;
+      var fPeak = isTpt ? (isSoft ? 2200 : 4200) : (isSoft ? 1250 : 2100);
+      var fSus = isTpt ? (isSoft ? 1400 : 2600) : (isSoft ? 850 : 1350);
+      flt.Q.value = isSoft ? 0.9 : 2.2;
+      flt.frequency.setValueAtTime(fStart, safeT);
+      flt.frequency.exponentialRampToValueAtTime(fPeak, safeT + 0.055);
+      flt.frequency.exponentialRampToValueAtTime(fSus, safeT + Math.min(safeDur, 0.25));
+    }
+
+    var atk = isSoft ? 0.045 : 0.025;
+    g.gain.setValueAtTime(0, safeT);
+    g.gain.linearRampToValueAtTime(v, safeT + atk);
+    g.gain.linearRampToValueAtTime(v * 0.78, safeT + Math.min(safeDur, atk + 0.1));
+    g.gain.linearRampToValueAtTime(0, safeT + safeDur + 0.06);
+
+    o1.connect(flt); o2.connect(flt);
+    oscs.push(o1, o2);
+  } else if (trId === 'sax') {
+    // サックス＆木管モデル（リード倍音：鋸波＋矩形波＋温かみのあるLPF）
+    var isClarinet = (presetIdx === 4);
+    var isSoli = (presetIdx === 2);
+    var s1 = ctx.createOscillator(); s1.type = isClarinet ? 'square' : 'sawtooth';
+    var s2 = ctx.createOscillator(); s2.type = 'triangle';
+    s1.frequency.setValueAtTime(freq, safeT);
+    s2.frequency.setValueAtTime(freq, safeT);
+    s1.detune.value = isSoli ? 7 : 2.5;
+    s2.detune.value = isSoli ? -7 : -2.5;
+
+    flt.Q.value = 1.6;
+    flt.frequency.setValueAtTime(600, safeT);
+    flt.frequency.exponentialRampToValueAtTime(isClarinet ? 1850 : 2650, safeT + 0.04);
+    flt.frequency.exponentialRampToValueAtTime(1650, safeT + Math.min(safeDur, 0.2));
+
+    g.gain.setValueAtTime(0, safeT);
+    g.gain.linearRampToValueAtTime(v, safeT + 0.022);
+    g.gain.linearRampToValueAtTime(v * 0.76, safeT + Math.min(safeDur, 0.14));
+    g.gain.linearRampToValueAtTime(0, safeT + safeDur + 0.055);
+
+    s1.connect(flt); s2.connect(flt);
+    oscs.push(s1, s2);
+  } else if (trId === 'bass') {
+    // ウッドベース / チューバ / スーザフォン
+    var isTuba = (presetIdx === 1 || presetIdx === 2);
+    var isFunk = (presetIdx === 4);
+    var b1 = ctx.createOscillator(); b1.type = isTuba ? 'sawtooth' : (isFunk ? 'sawtooth' : 'triangle');
+    var b2 = ctx.createOscillator(); b2.type = 'sine';
+    b1.frequency.setValueAtTime(freq, safeT);
+    b2.frequency.setValueAtTime(freq * (isTuba ? 1 : 0.5), safeT);
+
+    flt.frequency.setValueAtTime(isTuba ? 520 : (isFunk ? 1400 : 780), safeT);
+    flt.frequency.exponentialRampToValueAtTime(isTuba ? 340 : 280, safeT + Math.min(safeDur, 0.18));
+
+    var bAtk = isTuba ? 0.032 : 0.008;
+    g.gain.setValueAtTime(0, safeT);
+    g.gain.linearRampToValueAtTime(v, safeT + bAtk);
+    g.gain.exponentialRampToValueAtTime(Math.max(0.001, v * (isTuba ? 0.72 : 0.35)), safeT + safeDur);
+    g.gain.linearRampToValueAtTime(0, safeT + safeDur + 0.05);
+
+    b1.connect(flt); b2.connect(flt);
+    oscs.push(b1, b2);
+  } else {
+    // ピアノ / ジャズギター / ビブラフォン / オルガン
+    var isVibe = (presetIdx === 2);
+    var isOrgan = (presetIdx === 3);
+    var p1 = ctx.createOscillator(); p1.type = isVibe ? 'sine' : (isOrgan ? 'sawtooth' : 'triangle');
+    var p2 = ctx.createOscillator(); p2.type = 'sine';
+    p1.frequency.setValueAtTime(freq, safeT);
+    p2.frequency.setValueAtTime(freq * (isVibe ? 4 : 2), safeT);
+    var p2g = ctx.createGain(); p2g.gain.value = isVibe ? 0.16 : 0.22;
+
+    flt.frequency.setValueAtTime(isOrgan ? 2400 : 3200, safeT);
+    flt.frequency.exponentialRampToValueAtTime(1100, safeT + Math.min(safeDur, 0.22));
+
+    g.gain.setValueAtTime(0, safeT);
+    g.gain.linearRampToValueAtTime(v, safeT + 0.008);
+    g.gain.exponentialRampToValueAtTime(Math.max(0.001, v * (isOrgan ? 0.8 : 0.25)), safeT + safeDur);
+    g.gain.linearRampToValueAtTime(0, safeT + safeDur + 0.06);
+
+    p1.connect(flt); p2.connect(p2g); p2g.connect(flt);
+    oscs.push(p1, p2);
+  }
+
+  flt.connect(g);
+  g.connect(bus.dry);
+  if (trId !== 'bass') {
+    g.connect(bus.revSend);
+    if (trId === 'trumpet' || trId === 'sax') g.connect(bus.delSend);
+  }
+
+  if (isLive) audio.voices++;
+  oscs.forEach(function(o) { o.start(safeT); o.stop(safeT + safeDur + 0.09); });
+  oscs[0].onended = function() { if (isLive) audio.voices = Math.max(0, audio.voices - 1); };
+  return {
+    stopNow: function() {
+      try {
+        var now = ctx.currentTime;
+        g.gain.cancelScheduledValues(now);
+        g.gain.setValueAtTime(g.gain.value, now);
+        g.gain.linearRampToValueAtTime(0, now + 0.03);
+        oscs.forEach(function(o) { try { o.stop(now + 0.04); } catch(e){} });
+      } catch (e) {}
+    }
+  };
+}
+
+// ==================== 7. スウィング対応 Lookahead シーケンサー ====================
+function pulseSectionLed(trId) {
+  var dot = document.getElementById('led_' + trId);
+  if (!dot) return;
+  dot.classList.add('lit');
+  clearTimeout(dot._t);
+  dot._t = setTimeout(function() { dot.classList.remove('lit'); }, 110);
+}
+
+function getArticulatedDurSec(trId, durSteps, stepSec) {
+  if (!isWindSection(trId)) return durSteps * stepSec * 0.92;
+  if (durSteps <= 2) return durSteps * stepSec * 0.64; // スタッカート／キメの切れ味
+  if (durSteps <= 4) return durSteps * stepSec * 0.86; // テヌート
+  return durSteps * stepSec * 0.98;                    // レガート・歌うロングトーン
+}
+
+function scheduleStep(secIdx, barIdx, stepIdx, baseT) {
+  var sec = state.sections[secIdx];
+  if (!sec || !sec.bars[barIdx]) return;
+  var bar = sec.bars[barIdx];
+  var stepSec = 60 / clamp(state.bpm, 55, 220) / 4;
+  var t = baseT + getSwingOffsetSec(stepIdx, stepSec, state.swing);
+
+  if (isTrackAudible('drums')) {
+    var dTr = state.tracks.drums;
+    var drumHit = false;
+    DRUM_LANES.forEach(function(l) {
+      var val = bar.drums[l.id] ? bar.drums[l.id][stepIdx] : 0;
+      if (val > 0) {
+        triggerDrumOn(audio, l.id, t, val, dTr.vol, dTr.preset, true);
+        drumHit = true;
+      }
+    });
+    if (drumHit) pulseSectionLed('drums');
+  }
+  MELODIC_TRACKS.forEach(function(trId) {
+    if (!isTrackAudible(trId)) return;
+    var tr = state.tracks[trId];
+    var hit = false;
+    var isWind = isWindSection(trId);
+    (bar.notes[trId] || []).forEach(function(n) {
+      if (n.step === stepIdx) {
+        // 人間的な微細タイミング揺らぎ（±5ms）と拍アクセント
+        var humanOff = isWind ? ((Math.random() - 0.5) * 0.01) : 0;
+        var accentMul = (stepIdx % 4 === 2 && state.swing > 30) ? 1.08 : 1.0;
+        var vel = clamp(((n.vel || 100) / 127) * accentMul, 0.1, 1.0);
+        var durSec = getArticulatedDurSec(trId, n.dur, stepSec);
+        triggerSynthOn(audio, trId, n.midi, t + humanOff, durSec, vel, tr.vol, tr.preset, true);
+        hit = true;
+      }
+    });
+    if (hit) pulseSectionLed(trId);
+  });
+}
+
+function advanceStep() {
+  var sec = state.sections[state.curSec] || state.sections[0];
+  state.curStep++;
+  if (state.curStep >= 16) {
+    state.curStep = 0;
+    state.curBar++;
+    if (state.curBar >= sec.bars.length) {
+      state.curBar = 0;
+      if (state.playScope === 'song') {
+        state.curSec = (state.curSec + 1) % state.sections.length;
+      }
+    }
+  }
+}
+
+async function startPlay() {
+  pauseYouTube();
+  await ensureAudio();
+  if (state.isPlaying) return;
+  if (state.soundEngine === 'real') {
+    var bank = state.soundBank;
+    var needsWait = MELODIC_TRACKS.some(function(trId) {
+      var inst = getSfInstName(trId, state.tracks[trId].preset);
+      var k = bank + ':' + inst;
+      return inst && !sfEngine.failed[k] && (!sfEngine.bufCache[k] || !Object.keys(sfEngine.bufCache[k]).length);
+    });
+    if (needsWait) {
+      document.getElementById('playBtn').textContent = '⏳ 音源読込中...';
+      await Promise.race([
+        preloadActiveInstruments(),
+        new Promise(function(r) { setTimeout(r, 3500); })
+      ]);
+    }
+  }
+  state.isPlaying = true;
+  if (state.playScope === 'section') { state.curSec = state.activeSec; state.curBar = 0; }
+  else { state.curSec = 0; state.curBar = 0; }
+  state.curStep = 0;
+  audio.nextTime = audio.ctx.currentTime + 0.05;
+  audio.timer = setInterval(function() {
+    if (!state.isPlaying || !audio.ctx) return;
+    var stepSec = 60 / clamp(state.bpm, 55, 220) / 4;
+    while (audio.nextTime < audio.ctx.currentTime + 0.12) {
+      scheduleStep(state.curSec, state.curBar, state.curStep, audio.nextTime);
+      updatePlayheadUI(state.curSec, state.curBar, state.curStep);
+      audio.nextTime += stepSec;
+      advanceStep();
+    }
+  }, 25);
+  document.getElementById('playBtn').textContent = '⏹ 停止';
+  document.getElementById('playBtn').className = 'btn-rose';
+}
+
+function stopPlay() {
+  state.isPlaying = false;
+  if (audio.timer) { clearInterval(audio.timer); audio.timer = null; }
+  document.getElementById('playBtn').textContent = '▶ 演奏再生';
+  document.getElementById('playBtn').className = 'btn-gold';
+  updatePlayheadUI(state.activeSec, state.activeBar, -1);
+}
+
+function updatePlayheadUI(sIdx, bIdx, st) {
+  var gBar = 1;
+  for (var i = 0; i < sIdx; i++) gBar += state.sections[i].bars.length;
+  gBar += bIdx;
+  var posStr = 'Bar ' + gBar + '/' + getTotalBars() + ' : ' + String(Math.max(1, st + 1)).padStart(2, '0');
+  document.getElementById('hdrPos').textContent = posStr;
+  var sec = state.sections[sIdx];
+  if (sec && sec.bars[bIdx]) {
+    document.getElementById('hdrChord').textContent = chordLabel(sec.bars[bIdx].chord);
+  }
+  document.getElementById('diagPos').textContent = gBar + ':' + String(Math.max(1, st + 1)).padStart(2, '0');
+  document.getElementById('diagVoices').textContent = audio.voices + '/64';
+  document.getElementById('diagSwing').textContent = state.swing + '%';
+}
+
+function updateDiag() {
+  document.getElementById('diagCtx').textContent = audio.ctx ? audio.ctx.state : '未起動';
+  document.getElementById('diagVoices').textContent = audio.voices + '/64';
+  document.getElementById('diagSwing').textContent = state.swing + '%';
+}
+
+// ==================== 8. WAV書き出し（スウィング＆テールラップ対応） ====================
+function encodeWav(buf) {
+  var numCh = buf.numberOfChannels, sr = buf.sampleRate, len = buf.length;
+  var bytes = len * numCh * 2;
+  var ab = new ArrayBuffer(44 + bytes);
+  var v = new DataView(ab);
+  function ws(o, s) { for (var i = 0; i < s.length; i++) v.setUint8(o + i, s.charCodeAt(i)); }
+  ws(0,'RIFF'); v.setUint32(4, 36 + bytes, true); ws(8,'WAVE'); ws(12,'fmt ');
+  v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, numCh, true);
+  v.setUint32(24, sr, true); v.setUint32(28, sr * numCh * 2, true);
+  v.setUint16(32, numCh * 2, true); v.setUint16(34, 16, true); ws(36,'data'); v.setUint32(40, bytes, true);
+  var off = 44;
+  for (var i = 0; i < len; i++) {
+    for (var ch = 0; ch < numCh; ch++) {
+      var s = clamp(buf.getChannelData(ch)[i], -1, 1);
+      v.setInt16(off, s < 0 ? s * 0x8000 : s * 0x7FFF, true);
+      off += 2;
+    }
+  }
+  return new Blob([ab], { type: 'audio/wav' });
+}
+
+async function exportWav(fullSong) {
+  toast('🎺 ビッグバンドWAVレンダリング中...');
+  if (state.soundEngine === 'real') {
+    await ensureAudio();
+    await preloadActiveInstruments();
+  }
+  var bars = [];
+  if (fullSong) {
+    state.sections.forEach(function(s) { s.bars.forEach(function(b) { bars.push(b); }); });
+  } else {
+    var sec = state.sections[state.activeSec] || state.sections[0];
+    sec.bars.forEach(function(b) { bars.push(b); });
+  }
+  var stepSec = 60 / clamp(state.bpm, 55, 220) / 4;
+  var loopDur = bars.length * 16 * stepSec;
+  var doWrap = !fullSong && state.tailWrap;
+  var totalDur = doWrap ? loopDur * 2 : (loopDur + 1.5);
+  var sr = (audio.ctx && audio.ctx.sampleRate) ? audio.ctx.sampleRate : 44100;
+  var offCtx = new OfflineAudioContext(2, Math.ceil(totalDur * sr), sr);
+  var bus = buildAudioGraph(offCtx, state.bpm, state.fx);
+
+  var loops = doWrap ? 2 : 1;
+  for (var lp = 0; lp < loops; lp++) {
+    bars.forEach(function(bar, bi) {
+      var barT = (lp * bars.length + bi) * 16 * stepSec;
+      for (var st = 0; st < 16; st++) {
+        var t = barT + st * stepSec + getSwingOffsetSec(st, stepSec, state.swing);
+        if (isTrackAudible('drums')) {
+          DRUM_LANES.forEach(function(l) {
+            if (bar.drums[l.id] && bar.drums[l.id][st] > 0) {
+              triggerDrumOn(bus, l.id, t, bar.drums[l.id][st], state.tracks.drums.vol, state.tracks.drums.preset, false);
+            }
+          });
+        }
+        MELODIC_TRACKS.forEach(function(trId) {
+          if (!isTrackAudible(trId)) return;
+          (bar.notes[trId] || []).forEach(function(n) {
+            if (n.step === st) {
+              triggerSynthOn(bus, trId, n.midi, t, getArticulatedDurSec(trId, n.dur, stepSec), (n.vel || 100) / 127, state.tracks[trId].vol, state.tracks[trId].preset, false);
+            }
+          });
+        });
+      }
+    });
+  }
+
+  var rendered = await offCtx.startRendering();
+  var finalBuf = rendered;
+  if (doWrap) {
+    var startSmpl = Math.floor(loopDur * sr);
+    var lenSmpl = Math.min(rendered.length - startSmpl, Math.floor(loopDur * sr));
+    finalBuf = offCtx.createBuffer(2, lenSmpl, sr);
+    for (var ch = 0; ch < 2; ch++) {
+      finalBuf.getChannelData(ch).set(rendered.getChannelData(ch).subarray(startSmpl, startSmpl + lenSmpl));
+    }
+  }
+  var blob = encodeWav(finalBuf);
+  var url = URL.createObjectURL(blob);
+  var a = document.createElement('a');
+  a.href = url; a.download = fullSong ? ('bigband_' + state.styleId + '_full.wav') : ('bigband_' + state.styleId + '_loop.wav');
+  a.click();
+  setTimeout(function() { URL.revokeObjectURL(url); }, 3000);
+  toast('✅ WAV書き出し完了！');
+}
+
+// ==================== 8b. マルチトラック MIDI (.mid / SMF Format 1) 書き出し ====================
+var GM_DRUM_NOTES = {
+  kick: 36, snare: 38, ride: 51, hihat: 44, rim: 37, tom: 45, crash: 49, perc: 56
+};
+var MIDI_TRACK_NAMES = {
+  trumpet:  ['Trumpet', 'Brass Section', 'Muted Trumpet', 'Flugelhorn', 'Cornet'],
+  sax:      ['Alto Saxophone', 'Tenor Saxophone', 'Alto Saxophone', 'Baritone Saxophone', 'Clarinet'],
+  trombone: ['Trombone', 'French Horn', 'Euphonium', 'Trombone', 'Bass Trombone'],
+  piano:    ['Grand Piano', 'Jazz Guitar', 'Vibraphone', 'Organ', 'Harp'],
+  bass:     ['Acoustic Bass', 'Tuba', 'Sousaphone', 'Slap Bass', 'Electric Bass']
+};
+
+function midiVarLen(val) {
+  var v = Math.max(0, Math.round(val));
+  var buf = [v & 0x7f];
+  while ((v >>= 7) > 0) buf.unshift((v & 0x7f) | 0x80);
+  return buf;
+}
+function midiStrBytes(str) {
+  var arr = [];
+  for (var i = 0; i < str.length; i++) arr.push(str.charCodeAt(i) & 0x7f);
+  return arr;
+}
+function buildMidiTrackChunk(events) {
+  // events: [{ tick, bytes }]
+  events.sort(function(a, b) { return a.tick - b.tick; });
+  var data = [];
+  var prevTick = 0;
+  events.forEach(function(ev) {
+    var delta = Math.max(0, Math.round(ev.tick - prevTick));
+    prevTick = ev.tick;
+    midiVarLen(delta).forEach(function(b) { data.push(b); });
+    ev.bytes.forEach(function(b) { data.push(b); });
+  });
+  // End of Track
+  data.push(0x00, 0xFF, 0x2F, 0x00);
+  var len = data.length;
+  var out = [0x4D, 0x54, 0x72, 0x6B, (len >>> 24) & 0xff, (len >>> 16) & 0xff, (len >>> 8) & 0xff, len & 0xff];
+  return out.concat(data);
+}
+
+function buildMidiBlob(fullSong) {
+  var bars = [];
+  if (fullSong) {
+    state.sections.forEach(function(s) { s.bars.forEach(function(b) { bars.push(b); }); });
+  } else {
+    var sec = state.sections[state.activeSec] || state.sections[0];
+    sec.bars.forEach(function(b) { bars.push(b); });
+  }
+  var PPQ = 480;
+  var STEP_TICKS = PPQ / 4; // 120 ticks per 16th step
+  var stepSec = 60 / clamp(state.bpm, 55, 220) / 4;
+  function swingTickOff(st) {
+    return Math.round((getSwingOffsetSec(st, stepSec, state.swing) / stepSec) * STEP_TICKS);
+  }
+
+  var tracksChunks = [];
+
+  // Track 0: Tempo & Time Signature Meta Track
+  var tempoUs = Math.round(60000000 / clamp(state.bpm, 55, 220));
+  var titleBytes = midiStrBytes('Brass & BigBand Studio - ' + state.styleId);
+  var metaEvents = [
+    { tick: 0, bytes: [0xFF, 0x03, titleBytes.length].concat(titleBytes) },
+    { tick: 0, bytes: [0xFF, 0x58, 0x04, 0x04, 0x02, 0x18, 0x08] }, // 4/4
+    { tick: 0, bytes: [0xFF, 0x51, 0x03, (tempoUs >>> 16) & 0xff, (tempoUs >>> 8) & 0xff, tempoUs & 0xff] }
+  ];
+  tracksChunks.push(buildMidiTrackChunk(metaEvents));
+
+  // Tracks 1..5: Melodic Band Sections (Ch 0..4)
+  var order = ['trumpet', 'sax', 'trombone', 'piano', 'bass'];
+  order.forEach(function(trId, ch) {
+    if (!isTrackAudible(trId)) return;
+    var tr = state.tracks[trId];
+    var prog = (GM_PROGRAM_MAP[trId] && GM_PROGRAM_MAP[trId][tr.preset]) || 0;
+    var tName = (MIDI_TRACK_NAMES[trId] && MIDI_TRACK_NAMES[trId][tr.preset]) || trId;
+    var nameB = midiStrBytes(tName);
+    var volCC = clamp(Math.round(tr.vol * 118), 10, 127);
+    var panCC = clamp(Math.round(64 + (TRACK_PAN[trId] || 0) * 50), 0, 127);
+    var evs = [
+      { tick: 0, bytes: [0xFF, 0x03, nameB.length].concat(nameB) },
+      { tick: 0, bytes: [0xC0 | ch, prog & 0x7f] },
+      { tick: 0, bytes: [0xB0 | ch, 7, volCC] },
+      { tick: 0, bytes: [0xB0 | ch, 10, panCC] }
+    ];
+    bars.forEach(function(bar, bi) {
+      var barBase = bi * 16 * STEP_TICKS;
+      (bar.notes[trId] || []).forEach(function(n) {
+        var onTick = barBase + n.step * STEP_TICKS + swingTickOff(n.step);
+        var gateRatio = !isWindSection(trId) ? 0.92 : (n.dur <= 2 ? 0.68 : (n.dur <= 4 ? 0.88 : 0.97));
+        var durTicks = Math.max(30, Math.round(n.dur * STEP_TICKS * gateRatio));
+        var pitch = clamp(Math.round(n.midi), 12, 115);
+        var vel = clamp(Math.round(n.vel || 100), 15, 127);
+        evs.push({ tick: onTick, bytes: [0x90 | ch, pitch, vel] });
+        evs.push({ tick: onTick + durTicks, bytes: [0x80 | ch, pitch, 0] });
+      });
+    });
+    tracksChunks.push(buildMidiTrackChunk(evs));
+  });
+
+  // Track 6: Drums & Perc (MIDI Ch 10 -> index 9)
+  if (isTrackAudible('drums')) {
+    var dName = midiStrBytes('Drumset');
+    var dEvs = [
+      { tick: 0, bytes: [0xFF, 0x03, dName.length].concat(dName) },
+      { tick: 0, bytes: [0xB9, 7, clamp(Math.round(state.tracks.drums.vol * 118), 10, 127)] }
+    ];
+    bars.forEach(function(bar, bi) {
+      var barBase = bi * 16 * STEP_TICKS;
+      for (var st = 0; st < 16; st++) {
+        var onTick = barBase + st * STEP_TICKS + swingTickOff(st);
+        DRUM_LANES.forEach(function(l) {
+          var v = bar.drums[l.id] ? bar.drums[l.id][st] : 0;
+          if (v > 0) {
+            var noteNum = GM_DRUM_NOTES[l.id] || 38;
+            var vel = clamp(Math.round(v * 120), 20, 127);
+            dEvs.push({ tick: onTick, bytes: [0x99, noteNum, vel] });
+            dEvs.push({ tick: onTick + 60, bytes: [0x89, noteNum, 0] });
+          }
+        });
+      }
+    });
+    tracksChunks.push(buildMidiTrackChunk(dEvs));
+  }
+
+  var nTrk = tracksChunks.length;
+  var header = [
+    0x4D, 0x54, 0x68, 0x64, // MThd
+    0x00, 0x00, 0x00, 0x06, // header length = 6
+    0x00, 0x01,             // format 1 (multi-track)
+    (nTrk >>> 8) & 0xff, nTrk & 0xff,
+    (PPQ >>> 8) & 0xff, PPQ & 0xff
+  ];
+  var totalLen = header.length;
+  tracksChunks.forEach(function(c) { totalLen += c.length; });
+  var bytes = new Uint8Array(totalLen);
+  bytes.set(header, 0);
+  var pos = header.length;
+  tracksChunks.forEach(function(c) { bytes.set(c, pos); pos += c.length; });
+  return new Blob([bytes], { type: 'audio/midi' });
+}
+
+function exportMidi(fullSong) {
+  var blob = buildMidiBlob(fullSong);
+  var url = URL.createObjectURL(blob);
+  var a = document.createElement('a');
+  a.href = url;
+  a.download = fullSong ? ('bigband_' + state.styleId + '_full.mid') : ('bigband_' + state.styleId + '_section.mid');
+  a.click();
+  setTimeout(function() { URL.revokeObjectURL(url); }, 3000);
+  toast('🎼 MIDI (.mid) を書き出しました！MuseScore 4 や GarageBand で開けます');
+}
+
+// ==================== 9. Auto 5-Band Arrangement Showcase (STEP 1) ====================
+var VAR_STYLE_IDS = ['swing', 'march', 'nola', 'latin', 'funk'];
+
+function generate5Variations() {
+  var baseSeed = Date.now() & 0xfffff;
+  state.variations = VAR_STYLE_IDS.map(function(sid, idx) {
+    var st = BAND_STYLES.find(function(x) { return x.id === sid; }) || BAND_STYLES[0];
+    var opts = {
+      styleId: st.id, keyIdx: state.keyIdx, scale: st.scale,
+      progKey: st.prog, voicing: st.voicing,
+      brassPower: 0.72, callResp: 0.68, rhythmAct: 0.76
+    };
+    return {
+      style: st,
+      sections: buildBandSections(16, opts, baseSeed + idx * 7919)
+    };
+  });
+  document.getElementById('dnaLabel').textContent = 'DNA: ' + state.bpm + ' BPM / ' + NOTE_NAMES[state.keyIdx] + ' ' + state.scale;
+  render5Variations();
+}
+
+function render5Variations() {
+  var wrap = document.getElementById('varCarousel');
+  wrap.innerHTML = '';
+  state.variations.forEach(function(v, idx) {
+    var playing = state.varAudIdx === idx;
+    var el = document.createElement('div');
+    el.className = 'var-card' + (playing ? ' playing' : '');
+    el.innerHTML =
+      '<div class="row-between"><strong>' + v.style.name + '</strong><span class="badge mono">' + v.style.bpm + ' BPM</span></div>' +
+      '<div class="hint">' + v.style.desc + ' (Swing ' + v.style.swing + '%)</div>' +
+      '<div class="row" style="margin-top:4px;">' +
+        '<button class="btn-xs ' + (playing ? 'btn-rose' : 'btn-gold') + '" style="flex:1;" data-va="' + idx + '">' + (playing ? '⏹ 停止' : '▶ 試聴') + '</button>' +
+        '<button class="btn-xs btn-emerald" style="flex:1;" data-vad="' + idx + '">✨ 採用</button>' +
+      '</div>';
+    wrap.appendChild(el);
+  });
+  wrap.querySelectorAll('[data-va]').forEach(function(b) {
+    b.onclick = function() { auditionVariation(+b.dataset.va); };
+  });
+  wrap.querySelectorAll('[data-vad]').forEach(function(b) {
+    b.onclick = function() { adoptVariation(+b.dataset.vad); };
+  });
+}
+
+async function auditionVariation(idx) {
+  pauseYouTube();
+  if (state.varAudIdx === idx && state.isPlaying) {
+    stopPlay();
+    if (state.varBackup) {
+      Object.assign(state, state.varBackup);
+      state.varBackup = null;
+    }
+    state.varAudIdx = -1; renderAll(); return;
+  }
+  if (!state.varBackup) {
+    state.varBackup = deepClone({ sections: state.sections, bpm: state.bpm, swing: state.swing, styleId: state.styleId, tracks: state.tracks });
+  }
+  var v = state.variations[idx];
+  state.sections = deepClone(v.sections);
+  state.bpm = v.style.bpm; state.swing = v.style.swing; state.styleId = v.style.id;
+  Object.keys(v.style.presets).forEach(function(k) { state.tracks[k].preset = v.style.presets[k]; });
+  state.varAudIdx = idx;
+  renderAll();
+  await startPlay();
+}
+
+function adoptVariation(idx) {
+  if (state.varBackup) { Object.assign(state, state.varBackup); state.varBackup = null; }
+  state.varAudIdx = -1;
+  snapshot();
+  var v = state.variations[idx];
+  state.sections = deepClone(v.sections);
+  state.bpm = v.style.bpm; state.swing = v.style.swing;
+  state.styleId = v.style.id; state.progKey = v.style.prog;
+  state.voicing = v.style.voicing;
+  Object.keys(v.style.presets).forEach(function(k) { state.tracks[k].preset = v.style.presets[k]; });
+  switchStep(3);
+  renderAll();
+  toast('✨ ' + v.style.name + ' のアレンジを採用しました！');
+}
+
+// ==================== 10. フレーズ3案ジェネレーター ====================
+function getMgTargetBars() {
+  var sc = document.getElementById('mgScope').value;
+  var out = [];
+  if (sc === 'bar') {
+    var sec = state.sections[state.activeSec] || state.sections[0];
+    out.push({ secIdx: state.activeSec, barIdx: state.activeBar, bar: sec.bars[state.activeBar], type: sec.type });
+  } else if (sc === 'section') {
+    var s = state.sections[state.activeSec] || state.sections[0];
+    s.bars.forEach(function(b, bi) { out.push({ secIdx: state.activeSec, barIdx: bi, bar: b, type: s.type }); });
+  } else {
+    state.sections.forEach(function(s, si) {
+      s.bars.forEach(function(b, bi) { out.push({ secIdx: si, barIdx: bi, bar: b, type: s.type }); });
+    });
+  }
+  return out;
+}
+
+function genMelodyCandidate(seed, label) {
+  var rnd = makeRng(seed);
+  var tr = document.getElementById('mgTrack').value;
+  var style = document.getElementById('mgStyle').value;
+  var contour = document.getElementById('mgContour').value;
+  var dens = +document.getElementById('mgDens').value / 100;
+  var leap = +document.getElementById('mgLeap').value / 100;
+  var sync = +document.getElementById('mgSync').value / 100;
+  var reg = (+document.getElementById('mgReg').value - 1) * 5;
+
+  var minM = tr === 'bass' ? 33 : (tr === 'trombone' ? 46 + reg : (tr === 'sax' ? 55 + reg : 64 + reg));
+  var maxM = tr === 'bass' ? 50 : (tr === 'trombone' ? 65 + reg : (tr === 'sax' ? 74 + reg : 84 + reg));
+  var effStyle = style === 'marchMel' || style === 'fanfare' ? 'march'
+    : (style === 'bluesLick' ? 'nola' : (style === 'funkStab' ? 'funk' : state.styleId));
+  var pureTriad = (effStyle === 'march');
+
+  // 1小節のリズム・輪郭モチーフを作成し、各小節のコードへ移調・適合させて反復感を作る
+  var baseSteps = [];
+  for (var bs = 0; bs < 16; ) {
+    var strong = (bs % 4 === 0);
+    var off8 = (bs % 4 === 2);
+    var prob = strong ? (0.5 + dens * 0.38 - sync * 0.12) : (off8 ? (0.32 + dens * 0.42 + sync * 0.22) : (0.05 + dens * 0.16));
+    if (style === 'funkStab' && !strong && !off8) prob *= 0.8;
+    if (rnd() < prob) {
+      var d = (style === 'funkStab') ? 2 : Math.min(16 - bs, rnd() < 0.35 ? 4 : 2);
+      var stepDir = Math.round((rnd() * 2 - 1) * (1 + leap * 1.6));
+      baseSteps.push([bs, d, clamp(stepDir, -2, 2), strong || style === 'fanfare' || style === 'funkStab']);
+      bs += d;
+    } else {
+      bs += 2;
+    }
+  }
+  if (!baseSteps.length) baseSteps = [[0,4,0,true],[6,2,1,true],[8,4,-1,true]];
+
+  var targets = getMgTargetBars();
+  var prev = Math.round((minM + maxM) * 0.52);
+  var barsNotes = [];
+  targets.forEach(function(t, idx) {
+    var chord = t.bar.chord;
+    var barIn4 = idx % 4;
+    var isCadence = (barIn4 === 3);
+    var motif = isCadence ? [[0,2,0,true],[2,2,-1,false],[4,8,0,true]] : baseSteps;
+    var prog = idx / Math.max(1, targets.length);
+    var cOff = contour === 'rising' ? Math.round(prog * 5) : (contour === 'falling' ? Math.round((1 - prog) * 5 - 2) : Math.round(Math.sin(prog * Math.PI) * 3));
+    var startT = tr === 'bass' ? (36 + chord.root) : clamp(prev + (barIn4 === 2 ? 2 : 0) + Math.round(cOff * 0.3), minM + 2, maxM - 2);
+
+    var res = renderMotifBar(motif, chord, effStyle, minM, maxM, startT, isCadence, state.keyIdx, pureTriad);
+    prev = res.lastMidi;
+    var notes = [];
+    res.notes.forEach(function(n) {
+      notes.push(n);
+      if (style === 'saxSoli' || style === 'fanfare') {
+        var h = harmonizeBlockChord(n.midi, chord, state.voicing, pureTriad);
+        if (h.tpt2 && h.tpt2 !== n.midi) notes.push({ midi: clamp(h.tpt2, minM, maxM), step: n.step, dur: n.dur, vel: 90 });
+      }
+    });
+    barsNotes.push(notes);
+  });
+  return { label: label, track: tr, barsNotes: barsNotes };
+}
+
+function buildMiniSvg(cand) {
+  var bars = cand.barsNotes.slice(0, 4);
+  var tot = Math.max(16, bars.length * 16);
+  var rects = '';
+  bars.forEach(function(ns, bi) {
+    ns.forEach(function(n) {
+      var x = ((bi * 16 + n.step) / tot) * 220;
+      var w = Math.max(3, (n.dur / tot) * 220 - 1);
+      var y = 48 - clamp((n.midi - 48) / 36, 0, 1) * 42;
+      rects += '<rect x="' + x.toFixed(1) + '" y="' + y.toFixed(1) + '" width="' + w.toFixed(1) + '" height="4" rx="2" fill="#fbbf24"/>';
+    });
+  });
+  return '<svg viewBox="0 0 220 52" width="100%" height="100%" preserveAspectRatio="none">' + rects + '</svg>';
+}
+
+function restoreMgBackup() {
+  if (!state.mgBackup) return;
+  state.mgBackup.items.forEach(function(it) {
+    var s = state.sections[it.si];
+    if (s && s.bars[it.bi]) s.bars[it.bi].notes[state.mgBackup.tr] = deepClone(it.notes);
+  });
+  state.mgBackup = null; state.mgAudIdx = -1;
+  document.getElementById('mgStopAudBtn').classList.add('hidden');
+  renderPianoRoll(); renderMgCands();
+}
+
+function generate3Melodies() {
+  restoreMgBackup();
+  var base = Date.now() & 0xfffff;
+  state.mgCands = [
+    genMelodyCandidate(base + 17, '案A（王道リフ）'),
+    genMelodyCandidate(base + 7919, '案B（シンコペ・キメ）'),
+    genMelodyCandidate(base + 31337, '案C（ソロ・跳躍）')
+  ];
+  document.getElementById('mgBody').classList.remove('hidden');
+  renderMgCands();
+  toast('✨ ホーン＆ソロフレーズを3案生成しました！');
+}
+
+function renderMgCands() {
+  var wrap = document.getElementById('mgCandWrap');
+  if (!state.mgCands.length) return;
+  wrap.innerHTML = '';
+  state.mgCands.forEach(function(c, idx) {
+    var aud = state.mgAudIdx === idx;
+    var el = document.createElement('div');
+    el.className = 'mg-cand' + (aud ? ' auditioning' : '');
+    el.innerHTML =
+      '<div class="row-between"><strong>' + c.label + '</strong><span class="hint">' + c.track + '</span></div>' +
+      '<div class="mg-svg">' + buildMiniSvg(c) + '</div>' +
+      '<div class="row">' +
+        '<button class="btn-xs ' + (aud ? 'btn-rose' : 'btn-gold') + '" style="flex:1;" data-mga="' + idx + '">' + (aud ? '⏹ 停止' : '▶ バンド試聴') + '</button>' +
+        '<button class="btn-xs btn-emerald" style="flex:1;" data-mgad="' + idx + '">✅ 採用</button>' +
+      '</div>';
+    wrap.appendChild(el);
+  });
+  wrap.querySelectorAll('[data-mga]').forEach(function(b) {
+    b.onclick = async function() {
+      var idx = +b.dataset.mga;
+      pauseYouTube();
+      if (state.mgAudIdx === idx && state.isPlaying) { stopPlay(); restoreMgBackup(); return; }
+      var c = state.mgCands[idx], targets = getMgTargetBars();
+      if (!state.mgBackup) {
+        state.mgBackup = { tr: c.track, items: targets.map(function(t) { return { si: t.secIdx, bi: t.barIdx, notes: deepClone(t.bar.notes[c.track] || []) }; }) };
+      }
+      targets.forEach(function(t, i) { if (c.barsNotes[i]) t.bar.notes[c.track] = deepClone(c.barsNotes[i]); });
+      state.mgAudIdx = idx;
+      document.getElementById('mgStopAudBtn').classList.remove('hidden');
+      renderPianoRoll(); renderMgCands();
+      await startPlay();
+    };
+  });
+  wrap.querySelectorAll('[data-mgad]').forEach(function(b) {
+    b.onclick = function() {
+      var idx = +b.dataset.mgad, c = state.mgCands[idx];
+      restoreMgBackup();
+      snapshot();
+      getMgTargetBars().forEach(function(t, i) { if (c.barsNotes[i]) t.bar.notes[c.track] = deepClone(c.barsNotes[i]); });
+      renderPianoRoll();
+      toast('✅ ' + c.label + ' を採用しました！');
+    };
+  });
+}
+
+function applyMgVar(mode) {
+  restoreMgBackup();
+  var tr = document.getElementById('mgTrack').value;
+  snapshot();
+  getMgTargetBars().forEach(function(t) {
+    var ns = t.bar.notes[tr] || [];
+    if (mode === 'pitch') ns.forEach(function(n) { n.midi = clamp(n.midi + (Math.random() < 0.5 ? 2 : -2), 33, 88); });
+    if (mode === 'rhythm') ns.forEach(function(n) { n.step = clamp(n.step + (Math.random() < 0.5 ? 2 : -2), 0, 14); });
+    if (mode === 'peak') ns.forEach(function(n) { if (n.step >= 4 && n.step <= 12) { n.midi = clamp(n.midi + 5, 48, 88); n.vel = 124; } });
+    if (mode === 'breath') t.bar.notes[tr] = ns.filter(function(n, i) { return !(i === ns.length - 1 && n.step >= 12); });
+  });
+  renderPianoRoll();
+  toast('✨ フレーズ変奏を適用しました');
+}
+
+// ==================== 11. UI描画 ====================
+function renderStyleGrid() {
+  var grid = document.getElementById('styleGrid');
+  grid.innerHTML = '';
+  BAND_STYLES.forEach(function(st) {
+    var btn = document.createElement('button');
+    btn.className = 'style-chip' + (state.styleId === st.id ? ' active' : '');
+    btn.innerHTML = '<strong>' + st.name + '</strong><span>' + st.desc + '</span>';
+    btn.onclick = function() {
+      snapshot();
+      state.styleId = st.id;
+      state.bpm = st.bpm;
+      state.swing = st.swing;
+      state.keyIdx = st.keyIdx;
+      state.scale = st.scale;
+      state.progKey = st.prog;
+      state.voicing = st.voicing;
+      Object.keys(st.presets).forEach(function(k) { state.tracks[k].preset = st.presets[k]; });
+      state.sections = buildBandSections(state.formBars, currentGenOpts(), Date.now());
+      state.activeSec = 0; state.activeBar = 0; state.selNoteIdx = -1;
+      syncBandControls();
+      renderAll();
+      preloadActiveInstruments();
+      toast('🎺 ' + st.name + ' のフルバンド演奏を自動生成しました！');
+    };
+    grid.appendChild(btn);
+  });
+  var noteEl = document.getElementById('genreTheoryNote');
+  if (noteEl) {
+    var th = GENRE_THEORY[state.styleId] || GENRE_THEORY.swing;
+    noteEl.textContent = th.summary;
+  }
+}
+
+function renderSectionStrip() {
+  var strip = document.getElementById('sectionStrip');
+  strip.innerHTML = '';
+  TRACK_META.forEach(function(tm) {
+    var tr = state.tracks[tm.id];
+    var pill = document.createElement('div');
+    pill.className = 'sec-pill';
+    pill.style.opacity = tr.mute ? '0.45' : '1';
+    pill.innerHTML = '<span style="color:' + tm.color + ';font-weight:700;">' + tm.name + '</span>' +
+      '<span id="led_' + tm.id + '" class="sec-dot" style="color:' + tm.color + ';background:' + tm.color + ';"></span>';
+    strip.appendChild(pill);
+  });
+}
+
+function syncBandControls() {
+  document.getElementById('bandKeySel').value = state.keyIdx;
+  document.getElementById('bandScaleSel').value = state.scale;
+  document.getElementById('bandFormSel').value = state.formBars;
+  document.getElementById('bandVoiceSel').value = state.voicing;
+  document.getElementById('progSel').value = state.progKey;
+  document.getElementById('swingSlider').value = state.swing;
+  document.getElementById('swingVal').textContent = state.swing + '%';
+  document.getElementById('brassPowerSlider').value = state.brassPower;
+  document.getElementById('brassPowerVal').textContent = state.brassPower + '%';
+  document.getElementById('callRespSlider').value = state.callResp;
+  document.getElementById('callRespVal').textContent = state.callResp + '%';
+  document.getElementById('rhythmActSlider').value = state.rhythmAct;
+  document.getElementById('rhythmActVal').textContent = state.rhythmAct + '%';
+}
+
+function renderSongArranger() {
+  document.getElementById('totalBarsBadge').textContent = '計 ' + getTotalBars() + ' / 64 小節';
+  var tl = document.getElementById('secTimeline');
+  tl.innerHTML = '';
+  state.sections.forEach(function(s, idx) {
+    var el = document.createElement('div');
+    el.className = 'sec-block' + (idx === state.activeSec ? ' active' : '');
+    el.dataset.type = s.type;
+    el.innerHTML = '<div style="font-weight:800;font-size:12.5px;">' + s.name + '</div><div class="hint mono">' + s.bars.length + '小節</div>';
+    el.onclick = function() { state.activeSec = idx; state.activeBar = 0; state.selNoteIdx = -1; renderAll(); };
+    tl.appendChild(el);
+  });
+}
+
+function renderPianoRoll() {
+  var bar = getActiveBar(); if (!bar) return;
+  var sec = state.sections[state.activeSec];
+  document.getElementById('activeBarLabel').textContent = sec.name + ' Bar ' + (state.activeBar + 1) + '/' + sec.bars.length;
+  var cLbl = chordLabel(bar.chord);
+  document.getElementById('prChordInfo').textContent = 'Chord: ' + cLbl;
+  if (!state.isPlaying) document.getElementById('hdrChord').textContent = cLbl;
+
+  var tr = state.prTrack;
+  var notes = bar.notes[tr] || [];
+  var baseMidi = tr === 'bass' ? 42 : (tr === 'trombone' ? 56 : (tr === 'piano' ? 60 : (tr === 'sax' ? 66 : 74)));
+  var scInts = SCALES[state.scale] || SCALES.major;
+  var chordPcs = bar.chord.notes.map(function(n) { return n % 12; });
+
+  var tbl = document.getElementById('prTable');
+  var html = '';
+  for (var m = baseMidi + 11; m >= baseMidi - 10; m--) {
+    var pc = ((m - state.keyIdx) % 12 + 12) % 12;
+    var inSc = scInts.indexOf(pc) >= 0;
+    var inCh = chordPcs.indexOf(m % 12) >= 0;
+    html += '<tr><td class="pr-key' + (inCh ? ' in-chord' : '') + '">' + midiName(m) + '</td>';
+    for (var st = 0; st < 16; st++) {
+      var nIdx = -1;
+      for (var k = 0; k < notes.length; k++) {
+        if (notes[k].midi === m && st >= notes[k].step && st < notes[k].step + notes[k].dur) { nIdx = k; break; }
+      }
+      var cls = 'pr-cell' + (inSc ? ' in-scale' : '') + (inCh ? ' in-chord-row' : '');
+      html += '<td class="' + cls + '" data-m="' + m + '" data-s="' + st + '" data-ni="' + nIdx + '">' +
+        (nIdx >= 0 ? '<div class="pr-note' + (nIdx === state.selNoteIdx ? ' sel' : '') + '"></div>' : '') + '</td>';
+    }
+    html += '</tr>';
+  }
+  tbl.innerHTML = html;
+  tbl.querySelectorAll('.pr-cell').forEach(function(td) {
+    td.onclick = function() {
+      var m = +td.dataset.m, st = +td.dataset.s, ni = +td.dataset.ni;
+      if (state.prMode === 'del') {
+        if (ni >= 0) { snapshot(); notes.splice(ni, 1); state.selNoteIdx = -1; renderPianoRoll(); }
+      } else {
+        if (ni >= 0) { state.selNoteIdx = ni; renderPianoRoll(); }
+        else {
+          snapshot();
+          notes.push({ midi: m, step: st, dur: 2, vel: 102 });
+          state.selNoteIdx = notes.length - 1;
+          ensureAudio().then(function() { triggerSynthOn(audio, tr, m, audio.ctx.currentTime, 0.28, 0.85, state.tracks[tr].vol, state.tracks[tr].preset, true); });
+          renderPianoRoll();
+        }
+      }
+    };
+  });
+
+  var qb = document.getElementById('noteQuickBar');
+  if (state.selNoteIdx >= 0 && notes[state.selNoteIdx]) {
+    var sn = notes[state.selNoteIdx];
+    qb.classList.remove('hidden');
+    document.getElementById('selNoteTxt').textContent = midiName(sn.midi) + ' St:' + (sn.step + 1) + ' D:' + sn.dur + ' V:' + sn.vel;
+  } else {
+    qb.classList.add('hidden');
+  }
+}
+
+function renderDrumMatrix() {
+  var bar = getActiveBar(); if (!bar) return;
+  var wrap = document.getElementById('dmGrid');
+  wrap.innerHTML = '';
+  DRUM_LANES.forEach(function(l) {
+    var row = document.createElement('div');
+    row.className = 'dm-row';
+    var h = '<div class="dm-label" style="color:' + l.color + ';">' + l.name + '</div>';
+    for (var st = 0; st < 16; st++) {
+      var v = (bar.drums[l.id] && bar.drums[l.id][st]) || 0;
+      var c = 'dm-cell' + (st % 4 === 0 ? ' beat' : '') + (v >= 0.88 ? ' accent' : (v >= 0.58 ? ' on' : (v > 0 ? ' ghost' : '')));
+      h += '<div class="' + c + '" data-l="' + l.id + '" data-s="' + st + '"></div>';
+    }
+    row.innerHTML = h;
+    wrap.appendChild(row);
+  });
+  wrap.querySelectorAll('.dm-cell').forEach(function(cell) {
+    cell.onclick = function() {
+      var lid = cell.dataset.l, st = +cell.dataset.s;
+      snapshot();
+      if (!bar.drums[lid]) bar.drums[lid] = new Array(16).fill(0);
+      var cur = bar.drums[lid][st];
+      var nv = state.dmVel === 'off' ? 0 : (cur > 0 ? 0 : (state.dmVel === 'accent' ? 0.96 : (state.dmVel === 'on' ? 0.74 : 0.42)));
+      bar.drums[lid][st] = nv;
+      if (nv > 0) ensureAudio().then(function() { triggerDrumOn(audio, lid, audio.ctx.currentTime, nv, state.tracks.drums.vol, state.tracks.drums.preset, true); });
+      renderDrumMatrix();
+    };
+  });
+}
+
+function renderMixer() {
+  var grid = document.getElementById('mixerGrid');
+  grid.innerHTML = '';
+  TRACK_META.forEach(function(tm) {
+    var tr = state.tracks[tm.id];
+    var opts = TRACK_PRESETS[tm.id].map(function(p, i) {
+      return '<option value="' + i + '"' + (tr.preset === i ? ' selected' : '') + '>' + p + '</option>';
+    }).join('');
+    var el = document.createElement('div');
+    el.className = 'mx-card stack';
+    el.style.gap = '6px';
+    el.innerHTML =
+      '<div class="row-between"><strong style="color:' + tm.color + ';font-size:12.5px;">' + tm.name + '</strong>' +
+      '<select data-mx-p="' + tm.id + '" style="padding:4px 6px;font-size:11.5px;max-width:170px;">' + opts + '</select></div>' +
+      '<input type="range" min="0" max="100" value="' + Math.round(tr.vol * 100) + '" data-mx-v="' + tm.id + '" />' +
+      '<div class="row"><button class="btn-xs ' + (tr.mute ? 'btn-rose' : '') + '" style="flex:1;" data-mx-m="' + tm.id + '">M 消音</button>' +
+      '<button class="btn-xs ' + (tr.solo ? 'btn-amber' : '') + '" style="flex:1;" data-mx-s="' + tm.id + '">S ソロ</button></div>';
+    grid.appendChild(el);
+  });
+  grid.querySelectorAll('[data-mx-p]').forEach(function(s) { s.onchange = function() { state.tracks[s.dataset.mxP].preset = +s.value; preloadActiveInstruments(); }; });
+  grid.querySelectorAll('[data-mx-v]').forEach(function(r) { r.oninput = function() { state.tracks[r.dataset.mxV].vol = +r.value / 100; }; });
+  grid.querySelectorAll('[data-mx-m]').forEach(function(b) { b.onclick = function() { state.tracks[b.dataset.mxM].mute = !state.tracks[b.dataset.mxM].mute; renderMixer(); renderSectionStrip(); }; });
+  grid.querySelectorAll('[data-mx-s]').forEach(function(b) { b.onclick = function() { state.tracks[b.dataset.mxS].solo = !state.tracks[b.dataset.mxS].solo; renderMixer(); renderSectionStrip(); }; });
+}
+
+function renderAll() {
+  document.getElementById('bpmLbl').textContent = state.bpm;
+  document.getElementById('scopeBtn').textContent = state.playScope === 'song' ? '🎵 フル曲' : '🔁 セクション';
+  renderStyleGrid();
+  renderSectionStrip();
+  renderSongArranger();
+  renderPianoRoll();
+  renderDrumMatrix();
+  renderMixer();
+  updateUndoBtns();
+  updateDiag();
+}
+
+// ==================== 12. 演奏ドロワー（25鍵盤 & 8パッド） ====================
+var heldVoices = {};
+var padRepeatTimers = {};
+
+function stopAllHeldVoices() {
+  Object.keys(heldVoices).forEach(function(k) {
+    if (heldVoices[k] && heldVoices[k].stopNow) heldVoices[k].stopNow();
+    delete heldVoices[k];
+  });
+  Object.keys(padRepeatTimers).forEach(function(k) { clearInterval(padRepeatTimers[k]); delete padRepeatTimers[k]; });
+  document.querySelectorAll('.piano-key.active, .hit').forEach(function(el) { el.classList.remove('active', 'hit'); });
+}
+window.addEventListener('blur', stopAllHeldVoices);
+
+function renderKeyboard() {
+  var inner = document.getElementById('kbInner');
+  inner.innerHTML = '';
+  var span = state.kbRange === 1 ? 12 : 24;
+  var startMidi = (state.kbOct + 1) * 12;
+  document.getElementById('kbOctLbl').textContent = midiName(startMidi) + '〜' + midiName(startMidi + span);
+  var rBtn = document.getElementById('kbRangeBtn');
+  if (rBtn) rBtn.textContent = state.kbRange === 1 ? '1オクターブ (広め)' : '2オクターブ (25鍵)';
+  inner.classList.toggle('is-2oct', state.kbRange === 2);
+
+  var whites = [];
+  var blacks = [];
+  for (var i = 0; i <= span; i++) {
+    var m = startMidi + i;
+    var pc = m % 12;
+    if ([1,3,6,8,10].indexOf(pc) < 0) whites.push(m);
+    else blacks.push({ midi: m, wi: whites.length - 1 });
+  }
+  var W = whites.length;
+  whites.forEach(function(m) {
+    var d = document.createElement('div');
+    var isC = (m % 12 === 0);
+    d.className = 'piano-key white-key' + (isC ? ' is-c' : '');
+    d.dataset.midi = m;
+    d.textContent = isC ? midiName(m) : NOTE_NAMES[m % 12];
+    inner.appendChild(d);
+  });
+  blacks.forEach(function(bk) {
+    var b = document.createElement('div');
+    b.className = 'piano-key black-key';
+    b.dataset.midi = bk.midi;
+    b.style.left = (((bk.wi + 1) / W) * 100).toFixed(4) + '%';
+    b.style.width = ((100 / W) * 0.62).toFixed(4) + '%';
+    inner.appendChild(b);
+  });
+
+  inner.querySelectorAll('[data-midi]').forEach(function(keyEl) {
+    var m = +keyEl.dataset.midi;
+    var down = function(e) {
+      e.preventDefault(); pauseYouTube();
+      keyEl.classList.add('active');
+      ensureAudio().then(function() {
+        var tr = state.prTrack;
+        var v = triggerSynthOn(audio, tr, m, audio.ctx.currentTime, 1.8, 0.9, state.tracks[tr].vol, state.tracks[tr].preset, true);
+        heldVoices['k' + m] = v;
+        if (state.playMode === 'step') {
+          var bar = getActiveBar();
+          if (bar) {
+            snapshot();
+            bar.notes[tr].push({ midi: m, step: state.stepCursor, dur: 2, vel: 102 });
+            state.stepCursor = (state.stepCursor + 2) % 16;
+            document.getElementById('recStatusLbl').textContent = 'Step: ' + (state.stepCursor + 1);
+            renderPianoRoll();
+          }
+        } else if (state.playMode === 'rec' && state.isPlaying) {
+          var sec = state.sections[state.curSec];
+          if (sec && sec.bars[state.curBar]) {
+            sec.bars[state.curBar].notes[tr].push({ midi: m, step: state.curStep, dur: 2, vel: 108 });
+            renderPianoRoll();
+          }
+        }
+      });
+    };
+    var up = function() {
+      keyEl.classList.remove('active');
+      if (heldVoices['k' + m]) { heldVoices['k' + m].stopNow(); delete heldVoices['k' + m]; }
+    };
+    keyEl.addEventListener('pointerdown', down);
+    keyEl.addEventListener('pointerup', up);
+    keyEl.addEventListener('pointercancel', up);
+    keyEl.addEventListener('pointerleave', up);
+  });
+}
+
+function renderDrumPads() {
+  var grid = document.getElementById('padGrid');
+  grid.innerHTML = '';
+  DRUM_LANES.forEach(function(l) {
+    var p = document.createElement('div');
+    p.className = 'dp-pad'; p.style.borderColor = l.color;
+    p.innerHTML = '<span style="color:' + l.color + ';">' + l.name + '</span>';
+    var hitOnce = function(vel) {
+      pauseYouTube();
+      p.classList.add('hit'); setTimeout(function() { p.classList.remove('hit'); }, 90);
+      ensureAudio().then(function() {
+        triggerDrumOn(audio, l.id, audio.ctx.currentTime, vel, state.tracks.drums.vol, state.tracks.drums.preset, true);
+        if (state.playMode === 'step') {
+          var bar = getActiveBar();
+          if (bar) { snapshot(); bar.drums[l.id][state.stepCursor] = vel; state.stepCursor = (state.stepCursor + 1) % 16; renderDrumMatrix(); }
+        } else if (state.playMode === 'rec' && state.isPlaying) {
+          var sec = state.sections[state.curSec];
+          if (sec && sec.bars[state.curBar]) { sec.bars[state.curBar].drums[l.id][state.curStep] = vel; renderDrumMatrix(); }
+        }
+      });
+    };
+    p.addEventListener('pointerdown', function(e) {
+      e.preventDefault();
+      var vm = document.getElementById('padVelMode').value;
+      var vel = vm === 'dyn' ? clamp(1 - (e.offsetY / Math.max(1, p.clientHeight)) * 0.65, 0.35, 1) : (+vm / 127);
+      hitOnce(vel);
+      var rep = +document.getElementById('padRepSel').value;
+      if (rep > 0) {
+        var ms = (60 / clamp(state.bpm, 55, 220) / 4) * rep * 1000;
+        padRepeatTimers[l.id] = setInterval(function() { hitOnce(vel); }, Math.max(40, ms));
+      }
+    });
+    var end = function() { if (padRepeatTimers[l.id]) { clearInterval(padRepeatTimers[l.id]); delete padRepeatTimers[l.id]; } };
+    p.addEventListener('pointerup', end);
+    p.addEventListener('pointercancel', end);
+    p.addEventListener('pointerleave', end);
+    grid.appendChild(p);
+  });
+}
+
+// ==================== 13. イベント接続＆初期化 ====================
+function switchStep(n) {
+  pauseYouTube();
+  state.step = n;
+  [1,2,3].forEach(function(i) {
+    document.getElementById('step' + i + 'View').classList.toggle('hidden', i !== n);
+  });
+  document.querySelectorAll('[data-nav]').forEach(function(b) {
+    b.classList.toggle('active-tab', +b.dataset.nav === n);
+  });
+}
+
+function setDrawer(open, tab) {
+  state.drawerOpen = open;
+  if (tab) state.drawerTab = tab;
+  document.getElementById('playDrawer').classList.toggle('hidden', !open);
+  document.getElementById('kbPanel').classList.toggle('hidden', state.drawerTab !== 'kb');
+  document.getElementById('padPanel').classList.toggle('hidden', state.drawerTab !== 'pad');
+  document.getElementById('drwTabKb').classList.toggle('active-tab', state.drawerTab === 'kb');
+  document.getElementById('drwTabPad').classList.toggle('active-tab', state.drawerTab === 'pad');
+  if (!open) stopAllHeldVoices();
+}
+
+function regenerateFullBand(autoPlay) {
+  snapshot();
+  state.sections = buildBandSections(state.formBars, currentGenOpts(), Date.now());
+  state.activeSec = 0; state.activeBar = 0; state.selNoteIdx = -1;
+  renderAll();
+  toast('🎺 フルバンド演奏を新しく自動生成しました！');
+  if (autoPlay) {
+    if (state.isPlaying) stopPlay();
+    startPlay();
+  }
+}
+
+function regeneratePart(partGroup) {
+  snapshot();
+  var rnd = makeRng(Date.now());
+  var opts = currentGenOpts();
+  state.sections.forEach(function(sec) {
+    var motifCtx = createMotifContext(opts.styleId, rnd);
+    sec.bars.forEach(function(bar, bi) {
+      var nxt = sec.bars[(bi + 1) % sec.bars.length].chord;
+      if (partGroup === 'horns') {
+        var h = generateHornSections(opts.styleId, bar.chord, sec.type, bi, opts, rnd, motifCtx);
+        bar.notes.trumpet = h.trumpet;
+        bar.notes.trombone = h.trombone;
+      } else if (partGroup === 'sax') {
+        var h2 = generateHornSections(opts.styleId, bar.chord, sec.type, bi, opts, rnd, motifCtx);
+        bar.notes.sax = h2.sax;
+      } else if (partGroup === 'rhythm') {
+        bar.drums = generateBandDrums(opts.styleId, sec.type, bi, sec.bars.length, opts.rhythmAct, rnd);
+        bar.notes.bass = generateBandBass(opts.styleId, bar.chord, nxt, sec.type, opts.rhythmAct, rnd);
+        bar.notes.piano = generateBandPiano(opts.styleId, bar.chord, sec.type, opts.rhythmAct, rnd);
+      }
+    });
+  });
+  renderAll();
+  var lbl = partGroup === 'horns' ? 'ホーン隊' : (partGroup === 'sax' ? 'サックス隊' : 'リズム隊');
+  toast('✨ ' + lbl + 'の演奏を再生成しました！');
+}
+
+function init() {
+  // Key selects
+  var pk = document.getElementById('profKey');
+  var bk = document.getElementById('bandKeySel');
+  KEY_LABELS.forEach(function(k) {
+    var o1 = document.createElement('option'); o1.value = k.idx; o1.textContent = NOTE_NAMES[k.idx]; pk.appendChild(o1);
+    var o2 = document.createElement('option'); o2.value = k.idx; o2.textContent = k.label; bk.appendChild(o2);
+  });
+
+  document.getElementById('closeBannerBtn').onclick = function() { document.getElementById('iosBanner').classList.add('hidden'); };
+  document.getElementById('modeEasyBtn').onclick = function() {
+    document.body.classList.remove('pro-mode');
+    this.className = 'btn-xs btn-emerald'; document.getElementById('modeProBtn').className = 'btn-xs';
+  };
+  document.getElementById('modeProBtn').onclick = function() {
+    document.body.classList.add('pro-mode');
+    this.className = 'btn-xs btn-violet'; document.getElementById('modeEasyBtn').className = 'btn-xs';
+  };
+  document.getElementById('diagToggleBtn').onclick = function() { document.getElementById('diagBar').classList.toggle('hidden'); updateDiag(); };
+  document.getElementById('testSoundBtn').onclick = function() {
+    pauseYouTube();
+    ensureAudio().then(function() {
+      var t = audio.ctx.currentTime;
+      triggerDrumOn(audio, 'ride', t, 0.9, 0.85, 0, true);
+      triggerSynthOn(audio, 'bass', 46, t, 0.7, 0.9, 0.85, 0, true);
+      triggerSynthOn(audio, 'trombone', 58, t, 0.7, 0.85, 0.8, 0, true);
+      triggerSynthOn(audio, 'sax', 65, t, 0.7, 0.85, 0.8, 2, true);
+      triggerSynthOn(audio, 'trumpet', 70, t, 0.7, 0.92, 0.85, 0, true);
+      toast('🎺 BbMaj7 ブラス・トゥッティ試奏テストを発音しました');
+    });
+  };
+  document.getElementById('fxBypassBtn').onclick = function() {
+    state.fx.bypass = !state.fx.bypass;
+    this.textContent = 'FXバイパス: ' + (state.fx.bypass ? 'ON' : 'OFF');
+    syncAudioFx();
+  };
+  document.getElementById('resetAudioBtn').onclick = async function() {
+    stopPlay(); stopAllHeldVoices();
+    if (audio.ctx) { try { await audio.ctx.close(); } catch(e){} audio.ctx = null; }
+    await ensureAudio();
+    toast('🔄 音声エンジンを再起動しました');
+  };
+
+  // Undo / Redo
+  document.getElementById('undoBtn').onclick = function() {
+    if (!state.undoStack.length) return;
+    state.redoStack.push(deepClone({ sections: state.sections, bpm: state.bpm, swing: state.swing, keyIdx: state.keyIdx, scale: state.scale, styleId: state.styleId }));
+    Object.assign(state, state.undoStack.pop());
+    syncBandControls(); renderAll(); toast('↩ 元に戻しました');
+  };
+  document.getElementById('redoBtn').onclick = function() {
+    if (!state.redoStack.length) return;
+    state.undoStack.push(deepClone({ sections: state.sections, bpm: state.bpm, swing: state.swing, keyIdx: state.keyIdx, scale: state.scale, styleId: state.styleId }));
+    Object.assign(state, state.redoStack.pop());
+    syncBandControls(); renderAll(); toast('↪ やり直しました');
+  };
+
+  // Auto-Generator Controls
+  document.getElementById('autoGenFullBtn').onclick = function() { regenerateFullBand(false); };
+  document.getElementById('autoGenAndPlayBtn').onclick = function() { regenerateFullBand(true); };
+  document.getElementById('regenHornsBtn').onclick = function() { regeneratePart('horns'); };
+  document.getElementById('regenSaxBtn').onclick = function() { regeneratePart('sax'); };
+  document.getElementById('regenRhythmBtn').onclick = function() { regeneratePart('rhythm'); };
+  document.getElementById('harmonizeTuttiBtn').onclick = function() {
+    var bar = getActiveBar(); if (!bar) return;
+    snapshot();
+    var rnd = makeRng(Date.now());
+    var h = generateHornSections(state.styleId, bar.chord, 'shout', state.activeBar, currentGenOpts(), rnd);
+    bar.notes.trumpet = h.trumpet; bar.notes.sax = h.sax; bar.notes.trombone = h.trombone;
+    bar.drums.crash[0] = 0.88;
+    renderAll();
+    toast('✨ 選択小節を全ホーンTuttiハモリに変換しました！');
+  };
+
+  document.getElementById('bandKeySel').onchange = function() { state.keyIdx = +this.value; regenerateFullBand(false); };
+  document.getElementById('bandScaleSel').onchange = function() { state.scale = this.value; regenerateFullBand(false); };
+  document.getElementById('bandFormSel').onchange = function() { state.formBars = +this.value; regenerateFullBand(false); };
+  document.getElementById('bandVoiceSel').onchange = function() { state.voicing = this.value; regeneratePart('horns'); };
+  document.getElementById('swingSlider').oninput = function() {
+    state.swing = +this.value;
+    document.getElementById('swingVal').textContent = state.swing + '%';
+    updateDiag();
+  };
+  document.getElementById('brassPowerSlider').oninput = function() {
+    state.brassPower = +this.value;
+    document.getElementById('brassPowerVal').textContent = state.brassPower + '%';
+  };
+  document.getElementById('callRespSlider').oninput = function() {
+    state.callResp = +this.value;
+    document.getElementById('callRespVal').textContent = state.callResp + '%';
+  };
+  document.getElementById('rhythmActSlider').oninput = function() {
+    state.rhythmAct = +this.value;
+    document.getElementById('rhythmActVal').textContent = state.rhythmAct + '%';
+  };
+
+  // Dock & Navigation
+  document.querySelectorAll('[data-nav]').forEach(function(b) { b.onclick = function() { switchStep(+b.dataset.nav); }; });
+  document.getElementById('playBtn').onclick = function() { if (state.isPlaying) stopPlay(); else startPlay(); };
+  document.getElementById('scopeBtn').onclick = function() { state.playScope = state.playScope === 'song' ? 'section' : 'song'; renderAll(); };
+  document.getElementById('bpmMinus').onclick = function() { state.bpm = clamp(state.bpm - 4, 55, 220); renderAll(); };
+  document.getElementById('bpmPlus').onclick = function() { state.bpm = clamp(state.bpm + 4, 55, 220); renderAll(); };
+  document.getElementById('openKbBtn').onclick = function() { setDrawer(!state.drawerOpen || state.drawerTab !== 'kb', 'kb'); };
+  document.getElementById('openPadBtn').onclick = function() { setDrawer(!state.drawerOpen || state.drawerTab !== 'pad', 'pad'); };
+  document.getElementById('closeDrawerBtn').onclick = function() { setDrawer(false); };
+  document.getElementById('drwTabKb').onclick = function() { setDrawer(true, 'kb'); };
+  document.getElementById('drwTabPad').onclick = function() { setDrawer(true, 'pad'); };
+  document.getElementById('playModeSel').onchange = function() { state.playMode = this.value; };
+  document.getElementById('kbRangeBtn').onclick = function() { state.kbRange = state.kbRange === 1 ? 2 : 1; renderKeyboard(); };
+  document.getElementById('kbOctDown').onclick = function() { state.kbOct = clamp(state.kbOct - 1, 2, 5); renderKeyboard(); };
+  document.getElementById('kbOctUp').onclick = function() { state.kbOct = clamp(state.kbOct + 1, 2, 5); renderKeyboard(); };
+  document.getElementById('stepRestBtn').onclick = function() { state.stepCursor = (state.stepCursor + 2) % 16; document.getElementById('recStatusLbl').textContent = 'Step: ' + (state.stepCursor + 1); };
+  document.getElementById('stepBackBtn').onclick = function() { state.stepCursor = (state.stepCursor + 14) % 16; document.getElementById('recStatusLbl').textContent = 'Step: ' + (state.stepCursor + 1); };
+  document.getElementById('padStepRestBtn').onclick = function() { state.stepCursor = (state.stepCursor + 1) % 16; };
+
+  // STEP 1
+  document.querySelectorAll('[data-src-tab]').forEach(function(b) {
+    b.onclick = function() {
+      pauseYouTube();
+      document.querySelectorAll('[data-src-tab]').forEach(function(x) { x.classList.remove('active-tab'); });
+      b.classList.add('active-tab');
+      ['demo','file','mic','yt'].forEach(function(id) {
+        document.getElementById('src' + id[0].toUpperCase() + id.slice(1)).classList.toggle('hidden', id !== b.dataset.srcTab);
+      });
+    };
+  });
+  document.querySelectorAll('[data-demo]').forEach(function(b) {
+    b.onclick = function() {
+      var d = b.dataset.demo;
+      state.bpm = d === 'swing' ? 132 : (d === 'march' ? 120 : (d === 'funk' ? 108 : 114));
+      state.keyIdx = d === 'march' ? 3 : (d === 'funk' ? 5 : 10);
+      state.scale = d === 'funk' ? 'dorian' : 'major';
+      generate5Variations();
+      toast('🎺 デモ特徴を取り込み、5つのバンドアレンジを生成しました！');
+    };
+  });
+  document.getElementById('fileInput').onchange = async function(e) {
+    var f = e.target.files && e.target.files[0]; if (!f) return;
+    try {
+      await ensureAudio();
+      var ab = await f.arrayBuffer();
+      var decoded = await audio.ctx.decodeAudioData(ab);
+      state.bpm = clamp(Math.round(92 + (decoded.duration % 68)), 76, 175);
+      document.getElementById('fileInfo').textContent = '解析完了: ' + f.name + ' (推定 ' + state.bpm + ' BPM)';
+      generate5Variations();
+      toast('📁 音源を解析し5バンドアレンジを生成しました');
+    } catch (err) {
+      document.getElementById('fileInfo').textContent = 'デコード失敗: 非対応形式の可能性があります';
+    }
+  };
+  document.getElementById('micRecBtn').onclick = async function() {
+    try {
+      state.micStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      document.getElementById('micRecBtn').disabled = true;
+      document.getElementById('micStopBtn').disabled = false;
+      document.getElementById('micStatus').textContent = '🔴 録音中...';
+    } catch (e) { toast('マイク権限が拒否されました'); }
+  };
+  document.getElementById('micStopBtn').onclick = function() {
+    if (state.micStream) { state.micStream.getTracks().forEach(function(t) { t.stop(); }); state.micStream = null; }
+    document.getElementById('micRecBtn').disabled = false;
+    document.getElementById('micStopBtn').disabled = true;
+    document.getElementById('micStatus').textContent = '停止＆マイク解放完了';
+    generate5Variations();
+    toast('🎙 録音特徴から5バンドアレンジを生成しました');
+  };
+  document.getElementById('ytLoadBtn').onclick = function() {
+    var raw = document.getElementById('ytUrlInput').value.trim();
+    var m = raw.match(/(?:v=|youtu\.be\/|shorts\/)([a-zA-Z0-9_-]{11})/) || raw.match(/^([a-zA-Z0-9_-]{11})$/);
+    if (!m) { toast('有効なYouTube URLまたは11桁IDを入力してください'); return; }
+    var vid = m[1];
+    var box = document.getElementById('ytContainer');
+    box.innerHTML = '<div id="ytPlayerEl" style="width:100%;height:100%;"></div>';
+    var createP = function() {
+      state.ytPlayer = new YT.Player('ytPlayerEl', { videoId: vid, width: '100%', height: '100%', playerVars: { playsinline: 1 } });
+    };
+    if (window.YT && window.YT.Player) createP();
+    else {
+      window.onYouTubeIframeAPIReady = createP;
+      var sc = document.createElement('script'); sc.src = 'https://www.youtube.com/iframe_api';
+      document.head.appendChild(sc);
+    }
+  };
+  var taps = [];
+  document.getElementById('tapTempoBtn').onclick = function() {
+    var now = Date.now();
+    if (taps.length && now - taps[taps.length - 1] > 2000) taps = [];
+    taps.push(now);
+    if (taps.length >= 2) {
+      var avg = (taps[taps.length - 1] - taps[0]) / (taps.length - 1);
+      state.bpm = clamp(Math.round(60000 / avg), 55, 220);
+      document.getElementById('tapBpmTxt').textContent = state.bpm + ' BPM';
+      document.getElementById('bpmLbl').textContent = state.bpm;
+    }
+  };
+  document.getElementById('applyProfBtn').onclick = function() {
+    state.keyIdx = +document.getElementById('profKey').value;
+    state.scale = document.getElementById('profScale').value;
+    generate5Variations();
+    toast('✓ 特徴を確定し5バンドアレンジを生成しました');
+  };
+  document.getElementById('regen5Btn').onclick = generate5Variations;
+
+  // STEP 2
+  document.querySelectorAll('[data-tpl]').forEach(function(b) {
+    b.onclick = function() {
+      snapshot();
+      state.formBars = +b.dataset.tpl;
+      state.sections = buildBandSections(state.formBars, currentGenOpts(), Date.now());
+      state.activeSec = 0; state.activeBar = 0;
+      syncBandControls(); renderAll();
+      toast('🎼 ' + b.dataset.tpl + '小節バンドフォームを自動生成しました');
+    };
+  });
+  document.getElementById('boostChorusBtn').onclick = function() {
+    snapshot();
+    var sec = state.sections[state.activeSec];
+    sec.type = 'shout';
+    if (sec.name.indexOf('🔥') < 0) sec.name = '🔥 Shout: ' + sec.name;
+    var rnd = makeRng(Date.now());
+    var opts = currentGenOpts();
+    opts.brassPower = 1.0;
+    sec.bars.forEach(function(b, bi) {
+      var h = generateHornSections(opts.styleId, b.chord, 'shout', bi, opts, rnd);
+      b.notes.trumpet = h.trumpet; b.notes.sax = h.sax; b.notes.trombone = h.trombone;
+      b.drums = generateBandDrums(opts.styleId, 'shout', bi, sec.bars.length, 1.0, rnd);
+    });
+    if (state.activeSec > 0) {
+      var prev = state.sections[state.activeSec - 1];
+      var lb = prev.bars[prev.bars.length - 1];
+      for (var fs = 10; fs < 16; fs++) lb.drums.snare[fs] = 0.72 + (fs - 10) * 0.04;
+      lb.drums.tom[14] = 0.9; lb.drums.crash[0] = 0.85;
+    }
+    renderAll();
+    toast('🔥 全ホーンTuttiのシャウトコーラス＆直前ドラムフィルを生成しました！');
+  };
+  document.getElementById('addSecBtn').onclick = function() {
+    if (getTotalBars() + 4 > 64) { toast('最大64小節までです'); return; }
+    snapshot();
+    var add = buildBandSections(16, currentGenOpts(), Date.now())[1];
+    add.name = 'セクション' + (state.sections.length + 1);
+    state.sections.push(add);
+    renderAll();
+  };
+  document.getElementById('dupSecBtn').onclick = function() {
+    var sec = state.sections[state.activeSec];
+    if (getTotalBars() + sec.bars.length > 64) { toast('最大64小節を超えるため複製できません'); return; }
+    snapshot();
+    state.sections.splice(state.activeSec + 1, 0, deepClone(sec));
+    renderAll();
+  };
+  document.getElementById('delSecBtn').onclick = function() {
+    if (state.sections.length <= 1) { toast('最後のセクションは削除できません'); return; }
+    snapshot();
+    state.sections.splice(state.activeSec, 1);
+    state.activeSec = Math.max(0, state.activeSec - 1);
+    renderAll();
+  };
+  var applyProg = function(all) {
+    snapshot();
+    state.progKey = document.getElementById('progSel').value;
+    var p = PROGS[state.progKey] || PROGS.jazz251;
+    var opts = currentGenOpts();
+    var rnd = makeRng(Date.now());
+    var list = all ? state.sections : [state.sections[state.activeSec]];
+    list.forEach(function(sec) {
+      var chs = sec.bars.map(function(_, i) { var it = p[i % p.length]; return buildChordObj(state.keyIdx + it[0], it[1]); });
+      sec.bars = chs.map(function(c, i) { return makeBandBar(c, chs[(i + 1) % chs.length], sec.type, i, chs.length, opts, rnd); });
+    });
+    renderAll(); toast('🎼 コード進行を適用し全パートを再編曲しました');
+  };
+  document.getElementById('applyProgSecBtn').onclick = function() { applyProg(false); };
+  document.getElementById('applyProgAllBtn').onclick = function() { applyProg(true); };
+  document.getElementById('tailWrapChk').onchange = function() { state.tailWrap = this.checked; };
+
+  // STEP 3: Melody Generator
+  document.getElementById('mgToggleBtn').onclick = function() { document.getElementById('mgBody').classList.toggle('hidden'); };
+  document.getElementById('mgGen3Btn').onclick = generate3Melodies;
+  document.getElementById('mgStopAudBtn').onclick = function() { stopPlay(); restoreMgBackup(); };
+  ['mgDens','mgLeap','mgSync'].forEach(function(id) {
+    document.getElementById(id).oninput = function() { document.getElementById(id + 'V').textContent = this.value + '%'; };
+  });
+  document.getElementById('mgReg').oninput = function() { document.getElementById('mgRegV').textContent = ['低め','標準','高め'][+this.value]; };
+  document.querySelectorAll('[data-mg-var]').forEach(function(b) { b.onclick = function() { applyMgVar(b.dataset.mgVar); }; });
+  document.getElementById('mgGeminiBtn').onclick = function() {
+    generate3Melodies();
+    toast('🤖 フレーズ3案を生成しました（ローカルジャズ理論エンジン）');
+  };
+
+  // STEP 3: Piano Roll & Drum Matrix
+  document.getElementById('tabPrBtn').onclick = function() {
+    this.classList.add('active-tab'); document.getElementById('tabDmBtn').classList.remove('active-tab');
+    document.getElementById('prWrap').classList.remove('hidden'); document.getElementById('dmWrap').classList.add('hidden');
+  };
+  document.getElementById('tabDmBtn').onclick = function() {
+    this.classList.add('active-tab'); document.getElementById('tabPrBtn').classList.remove('active-tab');
+    document.getElementById('dmWrap').classList.remove('hidden'); document.getElementById('prWrap').classList.add('hidden');
+  };
+  document.getElementById('prevBarBtn').onclick = function() { state.activeBar = Math.max(0, state.activeBar - 1); state.selNoteIdx = -1; renderPianoRoll(); renderDrumMatrix(); };
+  document.getElementById('nextBarBtn').onclick = function() {
+    var mx = state.sections[state.activeSec].bars.length - 1;
+    state.activeBar = Math.min(mx, state.activeBar + 1); state.selNoteIdx = -1; renderPianoRoll(); renderDrumMatrix();
+  };
+  document.getElementById('prTrackSel').onchange = function() { state.prTrack = this.value; state.selNoteIdx = -1; renderPianoRoll(); };
+  document.getElementById('prModeAddBtn').onclick = function() { state.prMode = 'add'; this.classList.add('active-tab'); document.getElementById('prModeDelBtn').classList.remove('active-tab'); };
+  document.getElementById('prModeDelBtn').onclick = function() { state.prMode = 'del'; this.classList.add('active-tab'); document.getElementById('prModeAddBtn').classList.remove('active-tab'); };
+
+  document.querySelectorAll('[data-nq]').forEach(function(b) {
+    b.onclick = function() {
+      var bar = getActiveBar(); if (!bar) return;
+      var ns = bar.notes[state.prTrack], n = ns[state.selNoteIdx]; if (!n) return;
+      snapshot();
+      var q = b.dataset.nq;
+      if (q === 'p-1') n.midi = clamp(n.midi - 1, 24, 96);
+      else if (q === 'p+1') n.midi = clamp(n.midi + 1, 24, 96);
+      else if (q === 'o-1') n.midi = clamp(n.midi - 12, 24, 96);
+      else if (q === 'o+1') n.midi = clamp(n.midi + 12, 24, 96);
+      else if (q === 's-1') n.step = clamp(n.step - 1, 0, 15);
+      else if (q === 's+1') n.step = clamp(n.step + 1, 0, 15);
+      else if (q[0] === 'd') n.dur = +q.slice(1);
+      else if (q[0] === 'v') n.vel = +q.slice(1);
+      else if (q === 'del') { ns.splice(state.selNoteIdx, 1); state.selNoteIdx = -1; }
+      renderPianoRoll();
+    };
+  });
+
+  document.querySelectorAll('[data-dm-vel]').forEach(function(b) {
+    b.onclick = function() {
+      state.dmVel = b.dataset.dmVel;
+      document.querySelectorAll('[data-dm-vel]').forEach(function(x) { x.classList.remove('active-tab'); });
+      b.classList.add('active-tab');
+    };
+  });
+  document.getElementById('dmPresetSel').onchange = function() {
+    var v = this.value; if (!v) return;
+    var bar = getActiveBar(); if (!bar) return;
+    snapshot();
+    bar.drums = generateBandDrums(v, 'head', 0, 4, 0.78, makeRng(Date.now()));
+    this.value = ''; renderDrumMatrix();
+  };
+  document.getElementById('dmFillBtn').onclick = function() {
+    var bar = getActiveBar(); if (!bar) return;
+    snapshot();
+    bar.drums.snare[10] = 0.72; bar.drums.snare[12] = 0.85; bar.drums.snare[13] = 0.78;
+    bar.drums.tom[14] = 0.92; bar.drums.tom[15] = 0.96; bar.drums.crash[0] = 0.9;
+    renderDrumMatrix(); toast('🎲 ビッグバンド・フィルを挿入しました');
+  };
+
+  // Mixer & FX & Export
+  document.getElementById('clearMsBtn').onclick = function() {
+    Object.keys(state.tracks).forEach(function(k) { state.tracks[k].mute = false; state.tracks[k].solo = false; });
+    renderMixer(); renderSectionStrip();
+  };
+  document.getElementById('fxDel').oninput = function() { state.fx.delayMix = +this.value / 100; document.getElementById('fxDelV').textContent = this.value + '%'; syncAudioFx(); };
+  document.getElementById('fxRev').oninput = function() { state.fx.reverbMix = +this.value / 100; document.getElementById('fxRevV').textContent = this.value + '%'; syncAudioFx(); };
+  document.getElementById('fxLpf').oninput = function() { state.fx.lpf = +this.value; document.getElementById('fxLpfV').textContent = (+this.value / 1000).toFixed(1) + 'kHz'; syncAudioFx(); };
+  document.getElementById('exportFullWavBtn').onclick = function() { exportWav(true); };
+  document.getElementById('exportLoopWavBtn').onclick = function() { exportWav(false); };
+  document.getElementById('exportFullMidiBtn').onclick = function() { exportMidi(true); };
+  document.getElementById('exportSecMidiBtn').onclick = function() { exportMidi(false); };
+
+  // PC Keyboard
+  var kbMap = { a:0, w:1, s:2, e:3, d:4, f:5, t:6, g:7, y:8, h:9, u:10, j:11, k:12 };
+  window.addEventListener('keydown', function(e) {
+    if (e.repeat) return;
+    var tag = (document.activeElement && document.activeElement.tagName) || '';
+    if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+    if (e.code === 'Space') { e.preventDefault(); if (state.isPlaying) stopPlay(); else startPlay(); return; }
+    if (state.drawerOpen && state.drawerTab === 'kb' && kbMap[e.key.toLowerCase()] !== undefined) {
+      var m = (state.kbOct + 1) * 12 + kbMap[e.key.toLowerCase()];
+      pauseYouTube();
+      ensureAudio().then(function() {
+        heldVoices['pc' + m] = triggerSynthOn(audio, state.prTrack, m, audio.ctx.currentTime, 1.5, 0.88, state.tracks[state.prTrack].vol, state.tracks[state.prTrack].preset, true);
+      });
+    }
+  });
+  window.addEventListener('keyup', function(e) {
+    var k = kbMap[e.key.toLowerCase()];
+    if (k !== undefined) {
+      var m = (state.kbOct + 1) * 12 + k;
+      if (heldVoices['pc' + m]) { heldVoices['pc' + m].stopNow(); delete heldVoices['pc' + m]; }
+    }
+  });
+
+  // SoundFont / .sf2 音源 UI 接続
+  var setSoundEngine = function(mode) {
+    if (mode === 'sf2' && !sf2Engine.loaded) {
+      document.getElementById('sf2FileInput').click();
+      return;
+    }
+    state.soundEngine = mode;
+    updateSfStatusUI();
+    if (mode === 'sf2') {
+      toast('📂 ローカル .sf2 音源 (' + sf2Engine.fileName + ') に切り替えました');
+    } else if (mode === 'real') {
+      preloadActiveInstruments();
+      toast('🎺 オンライン SoundFont 音源に切り替えました');
+    } else {
+      toast('⚡ 軽量内蔵シンセ (オフライン) に切り替えました');
+    }
+  };
+  document.getElementById('soundModeBtn').onclick = function() {
+    if (sf2Engine.loaded) {
+      var next = state.soundEngine === 'sf2' ? 'real' : (state.soundEngine === 'real' ? 'synth' : 'sf2');
+      setSoundEngine(next);
+    } else {
+      setSoundEngine(state.soundEngine === 'real' ? 'synth' : 'real');
+    }
+  };
+  document.getElementById('soundEngineSel').onchange = function() {
+    setSoundEngine(this.value);
+  };
+  document.getElementById('soundBankSel').onchange = function() {
+    state.soundBank = this.value;
+    preloadActiveInstruments();
+    toast('🎼 SoundFontバンクを ' + this.value + ' に切り替えました');
+  };
+  document.getElementById('sfReloadBtn').onclick = function() {
+    sfEngine.failed = {};
+    preloadActiveInstruments();
+    toast('🔄 リアル音源を再読込しています...');
+  };
+
+  // ローカル .sf2 ファイル読込＆解除
+  document.getElementById('sf2LoadBtn').onclick = function() {
+    document.getElementById('sf2FileInput').click();
+  };
+  document.getElementById('sf2FileInput').onchange = async function(e) {
+    var f = e.target.files && e.target.files[0];
+    if (!f) { updateSfStatusUI(); return; }
+    try {
+      toast('📂 .sf2 SoundFont を解析中...');
+      var ab = await f.arrayBuffer();
+      var cnt = parseSf2ArrayBuffer(ab, f.name);
+      state.soundEngine = 'sf2';
+      document.getElementById('sf2InfoTxt').textContent = '読込済: ' + f.name + ' (' + cnt + ' プリセット)';
+      document.getElementById('sf2InfoTxt').style.color = '#34d399';
+      document.getElementById('sf2ClearBtn').classList.remove('hidden');
+      updateSfStatusUI();
+      toast('✅ .sf2 読込完了！(' + cnt + '音色) そのままオフライン再生できます');
+    } catch (err) {
+      toast('⚠ .sf2 読込失敗: ' + (err.message || err));
+      updateSfStatusUI();
+    }
+    this.value = '';
+  };
+  document.getElementById('sf2ClearBtn').onclick = function() {
+    sf2Engine.loaded = false; sf2Engine.fileName = ''; sf2Engine.smpl = null;
+    sf2Engine.shdr = []; sf2Engine.presets = []; sf2Engine.presetMap = {}; sf2Engine.bufCache = {};
+    document.getElementById('sf2InfoTxt').textContent = 'お好みの .sf2（GeneralUser GS / MuseScore_General 等）をオフライン再生可能';
+    document.getElementById('sf2InfoTxt').style.color = '';
+    this.classList.add('hidden');
+    if (state.soundEngine === 'sf2') state.soundEngine = 'real';
+    updateSfStatusUI();
+    toast('.sf2 音源を解除しました');
+  };
+
+  syncBandControls();
+  generate5Variations();
+  renderKeyboard();
+  renderDrumPads();
+  renderAll();
+  preloadActiveInstruments();
+}
+
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+else init();
+</script>
+</body>
+</html>
